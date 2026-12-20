@@ -22,6 +22,12 @@ Base path: `/api/v1`
 | `/api/v1/providers/models` | `GET` | Live | Returns configured provider flags (no secrets) and `ModelCapabilityRegistry` catalog. |
 | `/api/v1/providers/voices` | `GET` | Live (requires ElevenLabs) | Lists real TTS voices from ElevenLabs API. |
 | `/api/v1/generation/estimate` | `POST` | Live | Validates settings against model capabilities and estimates cost + required credits. |
+| `/api/v1/generation` | `POST` | Live (requires Supabase + Inngest) | Atomically reserves credits, creates job, enqueues durable Inngest workflow, returns `202`. |
+| `/api/v1/generation/:id` | `GET` | Live (requires Supabase) | Returns actual job state, stage, and per-scene status. |
+| `/api/v1/generation/:id/cancel` | `POST` | Live (requires Supabase) | Cancels queued provider tasks where supported and refunds unused reserved credits. |
+| `/api/v1/scenes/:id/regenerate` | `POST` | Live (requires Supabase + Inngest) | Retries a single scene without restarting the project. |
+| `/api/v1/webhooks/fal` | `POST` | Live (requires Supabase + `WEBHOOK_SECRET`) | HMAC-verified, idempotent fal.ai callback copying finished clips into private R2. |
+| `/api/inngest` | `GET`, `POST`, `PUT` | Live | Durable Inngest workflow serve endpoint. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |

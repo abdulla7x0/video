@@ -112,6 +112,23 @@ export async function readStoredObjectBytes(storageKey: string): Promise<Uint8Ar
   return result.Body.transformToByteArray();
 }
 
+export async function uploadBufferToR2(input: {
+  storageKey: string;
+  body: Uint8Array;
+  contentType: string;
+}): Promise<void> {
+  const { client, bucket } = getR2Client();
+  await client.send(
+    new PutObjectCommand({
+      Bucket: bucket,
+      Key: input.storageKey,
+      Body: input.body,
+      ContentType: input.contentType,
+      ContentLength: input.body.byteLength,
+    }),
+  );
+}
+
 export async function deleteStoredObject(storageKey: string): Promise<void> {
   const { client, bucket } = getR2Client();
   await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: storageKey }));
