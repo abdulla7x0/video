@@ -53,7 +53,7 @@ export default async function SkillDetailPage({
         <div className="grid gap-8 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-8">
             <div className="overflow-hidden rounded-2xl border border-border">
-              <LaunchSkillPreview skill={skill} className="h-64 w-full sm:h-80" />
+              <LaunchSkillPreview skill={skill} controls className="h-64 w-full sm:h-80" />
             </div>
 
             <div className="space-y-3">

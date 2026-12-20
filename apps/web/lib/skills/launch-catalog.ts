@@ -19,6 +19,8 @@ export interface LaunchSkill {
   externalCostNote: string;
   accentColor: string;
   secondaryAccent: string;
+  demoVideoUrl?: string;
+  demoPosterUrl?: string;
   visualPattern: "stickman" | "vox" | "pixel" | "fern" | "captions" | "shorts" | "storyboard";
   deliverables: string[];
   packageFiles: string[];

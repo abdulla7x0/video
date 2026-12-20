@@ -48,4 +48,23 @@ describe("Phase 2 — Hosted Platform UI & Launch Catalog", () => {
       assert.equal(fs.existsSync(path.join(webRoot, rel)), true, `Missing ${rel}`);
     }
   });
+
+  it("includes real looping MP4 demo videos and JPG posters for all 10 launch skills", () => {
+    const slugs = [
+      "stickman-explainer",
+      "human-body-explainer",
+      "gaming-story-shorts",
+      "interesting-facts-shorts",
+      "cinematic-history-documentary",
+      "mystery-and-investigation",
+      "emotional-storytelling",
+      "realistic-science-explainer",
+      "product-showcase",
+      "long-form-educational-video",
+    ];
+    for (const slug of slugs) {
+      assert.equal(fs.existsSync(path.join(webRoot, `public/demos/${slug}.mp4`)), true, `Missing MP4: ${slug}`);
+      assert.equal(fs.existsSync(path.join(webRoot, `public/demos/${slug}.jpg`)), true, `Missing poster: ${slug}`);
+    }
+  });
 });
