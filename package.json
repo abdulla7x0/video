@@ -1,0 +1,31 @@
+{
+  "name": "ai-video-studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI Video Studio — multi-stage AI video production SaaS monorepo",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "npm run dev --workspace=@ai-video-studio/web",
+    "dev:worker": "npm run start --workspace=@ai-video-studio/worker",
+    "build": "npm run build:packages && npm run build:worker && npm run build:web",
+    "build:packages": "npm run build --workspace=@ai-video-studio/shared-types && npm run build --workspace=@ai-video-studio/validation && npm run build --workspace=@ai-video-studio/studio-config && npm run build --workspace=@ai-video-studio/billing && npm run build --workspace=@ai-video-studio/database && npm run build --workspace=@ai-video-studio/ai-providers && npm run build --workspace=@ai-video-studio/ai-orchestrator && npm run build --workspace=@ai-video-studio/video-engine",
+    "build:web": "npm run build --workspace=@ai-video-studio/web",
+    "build:worker": "npm run build --workspace=@ai-video-studio/worker",
+    "typecheck": "npm run build:packages && npm run typecheck --workspace=@ai-video-studio/worker && npm run typecheck --workspace=@ai-video-studio/web",
+    "lint": "npm run lint --workspace=@ai-video-studio/web",
+    "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,md,css,yml,yaml}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,json,md,css,yml,yaml}\"",
+    "test": "node --test tests/unit/*.test.mjs",
+    "clean": "npm run clean --workspaces --if-present"
+  },
+  "devDependencies": {
+    "prettier": "^3.4.2",
+    "typescript": "^5.7.2"
+  }
+}

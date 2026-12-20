@@ -1,0 +1,19 @@
+# AI Video Studio — Supabase Local Config (Phase 1 Scaffold)
+# Full Auth, Storage, and database migrations with RLS policies are configured in Phase 3.
+
+project_id = "ai-video-studio"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323

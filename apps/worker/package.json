@@ -1,0 +1,23 @@
+{
+  "name": "@ai-video-studio/worker",
+  "version": "0.1.0",
+  "private": true,
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/index.js",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "@ai-video-studio/ai-orchestrator": "*",
+    "@ai-video-studio/ai-providers": "*",
+    "@ai-video-studio/shared-types": "*",
+    "@ai-video-studio/validation": "*",
+    "@ai-video-studio/video-engine": "*"
+  },
+  "devDependencies": {
+    "@types/node": "^20.17.10",
+    "typescript": "^5.7.2"
+  }
+}

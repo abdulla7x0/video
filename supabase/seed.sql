@@ -1,0 +1,2 @@
+-- AI Video Studio seed placeholder (Phase 1)
+-- Studio definitions and plan seeds will be added alongside Phase 3 migrations.
