@@ -24,7 +24,9 @@ export interface VideoGenerationQueuePayload extends BaseWorkerJobPayload {
   format: "short_form" | "long_form";
   durationSeconds: number;
   batchNumbers: number[];
-  ttsProvider: "elevenlabs" | "google_tts";
+  ttsProvider: "elevenlabs" | "google_tts" | "openai_tts" | "voxcpm";
+  voxCpmDeploymentMode?: "platform_hosted" | "user_owned";
+  voxCpmModelVersion?: string;
 }
 
 export interface SceneRetryQueuePayload extends BaseWorkerJobPayload {
@@ -36,6 +38,9 @@ export const FORBIDDEN_QUEUE_SECRET_KEYS = [
   "api_key",
   "encrypted_credentials",
   "encryptedCredentials",
+  "internalAuthToken",
+  "internal_auth_token",
+  "endpointAuthToken",
   "secret",
   "token",
   "password",

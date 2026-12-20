@@ -4,6 +4,7 @@
 
 ## 1. Database & Auth (Supabase)
 - [ ] Apply `supabase/migrations/202612220001_canonical_platform_schema.sql` (21 tables + RLS + explicit `GRANT`/`REVOKE` + atomic credit RPCs).
+- [ ] Apply `supabase/migrations/202612230001_add_voxcpm_provider.sql` (VoxCPM2 provider constraint + audio/GPU metadata columns).
 - [ ] Apply `supabase/seed_canonical.sql` (8 categories + 10 launch skills).
 - [ ] Run `supabase/tests/rls_isolation_test.sql` and confirm **zero cross-user access**.
 - [ ] Promote admin account in SQL Editor (`update public.profiles set role = 'super_admin' where id = '<uuid>';`).

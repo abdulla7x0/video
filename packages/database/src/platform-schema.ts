@@ -46,7 +46,14 @@ export const GENERATION_JOB_STATES = [
 export type GenerationJobState = (typeof GENERATION_JOB_STATES)[number];
 
 export type AudioTrackType = "narration" | "music" | "sfx";
-export type ConnectedProviderId = "fal" | "elevenlabs" | "google_tts" | "openai_tts" | "llm";
+export type ConnectedProviderId =
+  | "fal"
+  | "elevenlabs"
+  | "google_tts"
+  | "openai_tts"
+  | "voxcpm"
+  | "llm";
+export type VoxCpmDeploymentMode = "platform_hosted" | "user_owned";
 export type VideoFormatProfile = "short_form" | "long_form";
 
 export interface PlatformProviderConnectionSafeRow {

@@ -2,7 +2,7 @@
   "name": "@ai-video-studio/audio-engine",
   "version": "0.1.0",
   "private": true,
-  "description": "Multi-provider TTS Audio Manager (ElevenLabs, Google Cloud TTS, Mock), stem mixer, and audio QC checks",
+  "description": "Multi-provider TTS Audio Manager (VoxCPM2, ElevenLabs, Google Cloud TTS, Mock), stem mixer, and audio QC checks",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "files": ["dist"],

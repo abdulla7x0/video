@@ -16,6 +16,7 @@ import {
 import {
   PLATFORM_CONNECTION_GUIDES,
   type PlatformConnectionProviderId,
+  type VoxCpmApiFormat,
 } from "@/lib/connections/catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,6 +36,9 @@ export function ConnectionsManager() {
   const { showToast } = useToast();
   const [saved, setSaved] = useState<Record<string, ConnectionMeta>>({});
   const [inputs, setInputs] = useState<Record<string, string>>({});
+  const [voxEndpoint, setVoxEndpoint] = useState("");
+  const [voxFormat, setVoxFormat] = useState<VoxCpmApiFormat>("standard_json");
+  const [voxModel, setVoxModel] = useState("openbmb/VoxCPM2");
   const [openHelp, setOpenHelp] = useState<Record<string, boolean>>({ fal: true, llm: true });
   const [busy, setBusy] = useState<string | null>(null);
   const [loadNotice, setLoadNotice] = useState<string | null>(null);
@@ -71,7 +75,15 @@ export function ConnectionsManager() {
 
   const handleSaveAndTest = async (provider: PlatformConnectionProviderId) => {
     const apiKey = inputs[provider]?.trim() ?? "";
-    if (!apiKey) {
+    if (provider === "voxcpm") {
+      if (!voxEndpoint.trim()) {
+        setFeedback((f) => ({
+          ...f,
+          [provider]: { kind: "err", msg: "Enter your VoxCPM2 HTTPS endpoint URL first." },
+        }));
+        return;
+      }
+    } else if (!apiKey) {
       setFeedback((f) => ({ ...f, [provider]: { kind: "err", msg: "Paste your API key first." } }));
       return;
     }
@@ -80,10 +92,20 @@ export function ConnectionsManager() {
     setFeedback((f) => ({ ...f, [provider]: { kind: "ok", msg: "Saving securely..." } }));
 
     try {
+      const payload =
+        provider === "voxcpm"
+          ? {
+              provider: "voxcpm",
+              endpointUrl: voxEndpoint.trim(),
+              apiKey,
+              apiFormat: voxFormat,
+              modelVersion: voxModel.trim() || "openbmb/VoxCPM2",
+            }
+          : { provider, apiKey };
       const saveRes = await fetch("/api/v1/connections", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider, apiKey }),
+        body: JSON.stringify(payload),
       });
       const saveData = await saveRes.json().catch(() => null);
       if (!saveRes.ok) {
@@ -225,20 +247,66 @@ export function ConnectionsManager() {
 
                 {/* Input + actions */}
                 <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-xs">
-                    <label className="inline-flex items-center gap-1.5 font-medium text-foreground">
-                      <KeyRound className="h-3.5 w-3.5 text-primary" />
-                      {meta ? `Replace key (${meta.key_preview})` : "Paste your API key"}
-                    </label>
-                    <a
-                      href={guide.dashboardUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
-                    >
-                      Get key <ExternalLink className="h-3 w-3" />
-                    </a>
-                  </div>
+                  {guide.id === "voxcpm" ? (
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between text-xs">
+                        <label className="font-medium text-foreground">
+                          VoxCPM2 HTTPS endpoint URL
+                        </label>
+                        <a
+                          href={guide.dashboardUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                        >
+                          VoxCPM GitHub <ExternalLink className="h-3 w-3" />
+                        </a>
+                      </div>
+                      <Input
+                        type="url"
+                        value={voxEndpoint}
+                        onChange={(e) => setVoxEndpoint(e.target.value)}
+                        placeholder="https://voxcpm.yourdomain.com"
+                        autoComplete="off"
+                      />
+                      <div className="grid grid-cols-2 gap-2">
+                        <select
+                          value={voxFormat}
+                          onChange={(e) => setVoxFormat(e.target.value as VoxCpmApiFormat)}
+                          className="h-9 rounded-[10px] border border-border bg-background px-2 text-xs text-foreground"
+                        >
+                          <option value="standard_json">standard_json (48 kHz + clone)</option>
+                          <option value="gradio_api">gradio_api (48 kHz + clone)</option>
+                          <option value="openai_compatible">openai_compatible (no clone)</option>
+                        </select>
+                        <Input
+                          value={voxModel}
+                          onChange={(e) => setVoxModel(e.target.value)}
+                          placeholder="openbmb/VoxCPM2"
+                          className="h-9 text-xs font-mono"
+                        />
+                      </div>
+                      <label className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+                        <KeyRound className="h-3.5 w-3.5 text-primary" />
+                        {meta ? `Saved: ${meta.key_preview}` : "Optional bearer token"}
+                      </label>
+                    </div>
+                  ) : (
+                    <div className="flex items-center justify-between text-xs">
+                      <label className="inline-flex items-center gap-1.5 font-medium text-foreground">
+                        <KeyRound className="h-3.5 w-3.5 text-primary" />
+                        {meta ? `Replace key (${meta.key_preview})` : "Paste your API key"}
+                      </label>
+                      <a
+                        href={guide.dashboardUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-primary hover:underline"
+                      >
+                        Get key <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  )}
 
                   <Input
                     type="password"
@@ -350,6 +418,77 @@ export function ConnectionsManager() {
           );
         })}
       </div>
+
+      {/* Transparent TTS Provider Comparison (incl. VoxCPM2) */}
+      <Card className="bg-surface">
+        <CardContent className="space-y-4 p-5">
+          <div>
+            <h2 className="text-base font-bold text-foreground">Voice Provider Comparison (TTS)</h2>
+            <p className="mt-1 text-xs text-muted-foreground">
+              Open-weight Apache-2.0 models avoid per-character commercial markups, but hosted GPU inference still costs money — never treat hosted VoxCPM2 as unlimited-free. Benchmark quality, speed, and GPU cost before making it your default.
+            </p>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] text-left text-xs">
+              <thead>
+                <tr className="border-b border-border text-[11px] uppercase tracking-wider text-muted-foreground">
+                  <th className="py-2 pr-3">Provider</th>
+                  <th className="py-2 pr-3">Billing</th>
+                  <th className="py-2 pr-3">Languages</th>
+                  <th className="py-2 pr-3">Output</th>
+                  <th className="py-2 pr-3">Voice Design / Clone</th>
+                  <th className="py-2">Notes</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border/70 text-foreground">
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold">VoxCPM2 (Platform-hosted)</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Platform credits (GPU time)</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">30 incl. EN, AR, HI</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px]">48 kHz</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Yes (consent required)</td>
+                  <td className="py-2.5 text-muted-foreground">Dedicated GPU worker; benchmark needed</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold">VoxCPM2 (Own endpoint)</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Your GPU host directly</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">30 incl. EN, AR, HI</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px]">Up to 48 kHz</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Yes (standard_json / gradio)</td>
+                  <td className="py-2.5 text-muted-foreground">Python 3.10–3.12, PyTorch 2.5+, CUDA 12+</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold">ElevenLabs</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Your API key (per 1k chars)</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Multilingual v2</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px]">44.1 kHz</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Account-managed</td>
+                  <td className="py-2.5 text-muted-foreground">Baseline expressive benchmark</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold">Google Cloud TTS</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Your GCP billing account</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Broad global coverage</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px]">24–48 kHz</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Preset voices</td>
+                  <td className="py-2.5 text-muted-foreground">Fast multilingual alternative</td>
+                </tr>
+                <tr>
+                  <td className="py-2.5 pr-3 font-semibold">OpenAI TTS (Planned)</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Your OpenAI key</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Multilingual</td>
+                  <td className="py-2.5 pr-3 font-mono text-[11px]">24 kHz</td>
+                  <td className="py-2.5 pr-3 text-muted-foreground">Style instructions</td>
+                  <td className="py-2.5 text-muted-foreground">Optional future adapter</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p className="text-[11px] text-muted-foreground">
+            Failures never silently switch your voice or provider. If a chosen engine fails, generation pauses and asks your permission first.
+          </p>
+        </CardContent>
+      </Card>
     </div>
   );
 }

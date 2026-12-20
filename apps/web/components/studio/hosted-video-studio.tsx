@@ -17,6 +17,11 @@ import {
   Wallet,
 } from "lucide-react";
 import { LaunchSkillPreview } from "@/components/skills/launch-skill-card";
+import {
+  DEFAULT_VOXCPM_SETTINGS,
+  VoxCpmSettingsPanel,
+  type VoxCpmStudioSettings,
+} from "@/components/audio/voxcpm-settings-panel";
 import { getLaunchSkillBySlug, LAUNCH_SKILLS } from "@/lib/skills/launch-catalog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -29,13 +34,23 @@ interface StudioSceneDraft {
   durationSec: number;
   script: string;
   visualPrompt: string;
+  voiceLabel: string;
   status: "draft" | "queued";
 }
+
+type StudioTtsChoice = "elevenlabs" | "google_tts" | "voxcpm_hosted" | "voxcpm_own";
 
 interface EstimateResult {
   sceneCount: number;
   batches: number;
-  platformCredits: { estimated: number; note: string };
+  audioSampleRateHz?: number;
+  platformCredits: {
+    estimated: number;
+    renderCredits?: number;
+    voxCpmGpuCredits?: number;
+    estimatedGpuSeconds?: number;
+    note: string;
+  };
   externalProviderCosts: {
     estimatedTotalUsd: number;
     visualsUsd: number;
@@ -55,7 +70,9 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
   const [idea, setIdea] = useState("");
   const [durationSeconds, setDurationSeconds] = useState(60);
   const [language, setLanguage] = useState("English");
-  const [ttsProvider, setTtsProvider] = useState<"elevenlabs" | "google_tts">("elevenlabs");
+  const [ttsProvider, setTtsProvider] = useState<StudioTtsChoice>("elevenlabs");
+  const [voxSettings, setVoxSettings] = useState<VoxCpmStudioSettings>(DEFAULT_VOXCPM_SETTINGS);
+  const [autoPickNote, setAutoPickNote] = useState<string | null>(null);
   const [resolution, setResolution] = useState<"720p" | "1080p">("1080p");
   const [captions, setCaptions] = useState(true);
   const [musicMood, setMusicMood] = useState("cinematic");
@@ -104,6 +121,12 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
     setNotice(null);
     const count = Math.min(estimate?.sceneCount ?? 6, 12);
     const secEach = Math.max(3, Math.round(durationSeconds / count));
+    const voiceLabel =
+      ttsProvider === "voxcpm_hosted" || ttsProvider === "voxcpm_own"
+        ? `VoxCPM2 (${voxSettings.voiceMode === "clone" ? "Cloned" : "Designed"}, ${voxSettings.languageCode.toUpperCase()})`
+        : ttsProvider === "elevenlabs"
+          ? "ElevenLabs (locked voice)"
+          : "Google Cloud TTS (locked voice)";
     const draft: StudioSceneDraft[] = Array.from({ length: count }, (_, idx) => ({
       number: idx + 1,
       durationSec: secEach,
@@ -114,6 +137,7 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
             ? `Closing takeaway and clean wrap-up for: ${idea.trim()}`
             : `Scene ${idx + 1} developing the story in ${skill.title} style.`,
       visualPrompt: `${skill.title} visual scene ${idx + 1} (${skill.aspectRatio}) depicting: ${idea.trim()}`,
+      voiceLabel,
       status: "draft",
     }));
     setScenes(draft);
@@ -121,8 +145,35 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
     showToast(`Drafted ${draft.length}-scene storyboard layout`);
   };
 
+  const handleAutoSelectVoice = () => {
+    const isVoxOwnOk = connections.voxcpm === "connected";
+    const isElOk = connections.elevenlabs === "connected";
+    const isGoogleOk = connections.google_tts === "connected";
+    if (isVoxOwnOk) {
+      setTtsProvider("voxcpm_own");
+      setVoxSettings((s) => ({ ...s, deploymentMode: "user_owned" }));
+      setAutoPickNote("Recommended VoxCPM2 (Own endpoint) — connected, 48 kHz, billed directly to your GPU host.");
+    } else if (isElOk) {
+      setTtsProvider("elevenlabs");
+      setAutoPickNote("Recommended ElevenLabs — connected baseline for expressive narration.");
+    } else if (isGoogleOk) {
+      setTtsProvider("google_tts");
+      setAutoPickNote("Recommended Google Cloud TTS — connected fast multilingual option.");
+    } else {
+      setTtsProvider("voxcpm_hosted");
+      setVoxSettings((s) => ({ ...s, deploymentMode: "platform_hosted" }));
+      setAutoPickNote("Suggested VoxCPM2 (Platform-hosted) — open-weight 48 kHz option (uses metered GPU credits once worker is live).");
+    }
+  };
+
   const falOk = connections.fal === "connected";
-  const ttsOk = connections[ttsProvider] === "connected";
+  const isVoxCpm = ttsProvider === "voxcpm_hosted" || ttsProvider === "voxcpm_own";
+  const ttsOk =
+    ttsProvider === "voxcpm_own"
+      ? connections.voxcpm === "connected"
+      : ttsProvider === "voxcpm_hosted"
+        ? true // Uses platform-managed GPU worker (not user API key)
+        : connections[ttsProvider] === "connected";
   const currentScene = scenes.find((s) => s.number === activeScene) ?? scenes[0];
 
   return (
@@ -216,18 +267,49 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
               </div>
 
               <div className="space-y-1.5 border-t border-border pt-3">
-                <label className="font-semibold text-foreground flex items-center gap-1.5">
-                  <Mic className="h-3.5 w-3.5 text-primary" /> Narration Provider
-                </label>
+                <div className="flex items-center justify-between">
+                  <label className="font-semibold text-foreground flex items-center gap-1.5">
+                    <Mic className="h-3.5 w-3.5 text-primary" /> Narration Provider
+                  </label>
+                  <button
+                    type="button"
+                    onClick={handleAutoSelectVoice}
+                    className="text-[10px] font-medium text-primary hover:underline"
+                  >
+                    Auto-select
+                  </button>
+                </div>
                 <select
                   value={ttsProvider}
-                  onChange={(e) => setTtsProvider(e.target.value as "elevenlabs" | "google_tts")}
+                  onChange={(e) => {
+                    const next = e.target.value as StudioTtsChoice;
+                    setTtsProvider(next);
+                    setAutoPickNote(null);
+                    if (next === "voxcpm_hosted") {
+                      setVoxSettings((s) => ({ ...s, deploymentMode: "platform_hosted" }));
+                    } else if (next === "voxcpm_own") {
+                      setVoxSettings((s) => ({ ...s, deploymentMode: "user_owned" }));
+                    }
+                  }}
                   className="h-9 w-full rounded-[10px] border border-border bg-background px-2.5 text-xs text-foreground"
                 >
-                  <option value="elevenlabs">ElevenLabs</option>
-                  <option value="google_tts">Google Cloud TTS</option>
+                  <option value="voxcpm_hosted">VoxCPM2 (Platform-hosted · 48 kHz)</option>
+                  <option value="voxcpm_own">VoxCPM2 (Own HTTPS endpoint)</option>
+                  <option value="elevenlabs">ElevenLabs (Commercial API)</option>
+                  <option value="google_tts">Google Cloud TTS (Multilingual)</option>
                 </select>
+                {autoPickNote ? (
+                  <p className="text-[10px] leading-snug text-muted-foreground">{autoPickNote}</p>
+                ) : null}
               </div>
+
+              {isVoxCpm ? (
+                <VoxCpmSettingsPanel
+                  value={voxSettings}
+                  onChange={setVoxSettings}
+                  onPreviewNotice={(msg) => showToast(msg, "info")}
+                />
+              ) : null}
 
               <div className="space-y-1.5">
                 <label className="font-semibold text-foreground flex items-center gap-1.5">
@@ -267,8 +349,18 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
                   )}
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-muted-foreground">{ttsProvider === "elevenlabs" ? "ElevenLabs" : "Google TTS"}</span>
-                  {ttsOk ? (
+                  <span className="text-muted-foreground">
+                    {ttsProvider === "voxcpm_hosted"
+                      ? "VoxCPM2 GPU worker"
+                      : ttsProvider === "voxcpm_own"
+                        ? "VoxCPM2 (Own endpoint)"
+                        : ttsProvider === "elevenlabs"
+                          ? "ElevenLabs"
+                          : "Google TTS"}
+                  </span>
+                  {ttsProvider === "voxcpm_hosted" ? (
+                    <span className="text-[10px] text-muted-foreground">Platform GPU (credits)</span>
+                  ) : ttsOk ? (
                     <span className="inline-flex items-center gap-1 text-success"><CheckCircle2 className="h-3 w-3" /> Ready</span>
                   ) : (
                     <Link href="/connections" className="inline-flex items-center gap-1 text-warning hover:underline"><AlertCircle className="h-3 w-3" /> Connect</Link>
@@ -291,7 +383,11 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
                   <span className="inline-flex items-center gap-1"><Crown className="h-3 w-3" /> Platform credits</span>
                   <span>~{estimate?.platformCredits.estimated ?? "—"}</span>
                 </div>
-                <p className="text-muted-foreground">Worker render &amp; R2 storage.</p>
+                <p className="text-muted-foreground">
+                  {estimate?.platformCredits.voxCpmGpuCredits
+                    ? `Render ${estimate.platformCredits.renderCredits} + VoxCPM2 GPU ~${estimate.platformCredits.voxCpmGpuCredits} (~${estimate.platformCredits.estimatedGpuSeconds}s GPU) · 48 kHz.`
+                    : "Worker render & R2 storage."}
+                </p>
               </div>
 
               <div className="rounded-lg border border-primary/30 bg-primary/10 p-2.5 space-y-0.5">
@@ -300,7 +396,11 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
                   <span>~${estimate?.externalProviderCosts.estimatedTotalUsd ?? "—"}</span>
                 </div>
                 <p className="text-muted-foreground">
-                  Visuals ~${estimate?.externalProviderCosts.visualsUsd ?? "—"} · TTS ~${estimate?.externalProviderCosts.ttsUsd ?? "—"} (billed to your own accounts).
+                  {ttsProvider === "voxcpm_own"
+                    ? `Visuals ~$${estimate?.externalProviderCosts.visualsUsd ?? "—"} · VoxCPM2 paid to your own GPU host.`
+                    : ttsProvider === "voxcpm_hosted"
+                      ? `Visuals ~$${estimate?.externalProviderCosts.visualsUsd ?? "—"} · Narration metered via platform credits above.`
+                      : `Visuals ~$${estimate?.externalProviderCosts.visualsUsd ?? "—"} · TTS ~$${estimate?.externalProviderCosts.ttsUsd ?? "—"} (billed to your own accounts).`}
                 </p>
               </div>
               {estimate ? (
@@ -434,6 +534,7 @@ export function HostedVideoStudio({ initialSkillSlug }: { initialSkillSlug?: str
                         <p className="mt-1 line-clamp-2 text-[11px] text-muted-foreground">
                           {scene.script}
                         </p>
+                        <p className="mt-1 text-[10px] text-primary/80">{scene.voiceLabel}</p>
                       </button>
                     );
                   })}

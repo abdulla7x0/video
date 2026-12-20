@@ -38,7 +38,11 @@ export function buildAudioMixArgs(input: AudioMixInputs): string[] {
   }
 
   if (mixInputs.length === 1) {
-    args.push("-af", `loudnorm=I=${targetLufs}:TP=-1.5:LRA=11`, input.outputPath);
+    args.push("-af", `loudnorm=I=${targetLufs}:TP=-1.5:LRA=11`);
+    if (input.sampleRateHz) {
+      args.push("-ar", String(input.sampleRateHz));
+    }
+    args.push(input.outputPath);
     return args;
   }
 
@@ -46,7 +50,11 @@ export function buildAudioMixArgs(input: AudioMixInputs): string[] {
     `${mixInputs.join("")}amix=inputs=${mixInputs.length}:duration=first:dropout_transition=2,loudnorm=I=${targetLufs}:TP=-1.5:LRA=11[out]`,
   );
 
-  args.push("-filter_complex", filterParts.join(";"), "-map", "[out]", input.outputPath);
+  args.push("-filter_complex", filterParts.join(";"), "-map", "[out]");
+  if (input.sampleRateHz) {
+    args.push("-ar", String(input.sampleRateHz));
+  }
+  args.push(input.outputPath);
   return args;
 }
 

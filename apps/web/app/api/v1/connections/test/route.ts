@@ -3,7 +3,9 @@ import { z } from "zod";
 import {
   getEncryptionMasterKey,
   redactPotentialKey,
+  validateSafeRemoteHttpsUrl,
   type PlatformConnectionProviderId,
+  type VoxCpmConnectionPayload,
 } from "@/lib/connections/catalog";
 import { decryptSecret } from "@/lib/security/encryption";
 import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
@@ -11,14 +13,55 @@ import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
 const testSchema = z.object({
-  provider: z.enum(["fal", "elevenlabs", "google_tts", "llm"]),
+  provider: z.enum(["fal", "elevenlabs", "google_tts", "voxcpm", "llm"]),
 });
 
 async function verifyProviderKey(
   provider: PlatformConnectionProviderId,
-  apiKey: string,
+  rawSecret: string,
 ): Promise<{ ok: boolean; statusText: string }> {
+  let tokenForRedaction = rawSecret;
   try {
+    if (provider === "voxcpm") {
+      const cfg = JSON.parse(rawSecret) as VoxCpmConnectionPayload;
+      tokenForRedaction = cfg.apiKey ?? "";
+      const urlCheck = validateSafeRemoteHttpsUrl(cfg.endpointUrl ?? "");
+      if (!urlCheck.ok) return { ok: false, statusText: urlCheck.message };
+
+      const probePath =
+        cfg.apiFormat === "openai_compatible"
+          ? "/v1/models"
+          : cfg.apiFormat === "gradio_api"
+            ? "/config"
+            : "/health";
+      const headers: Record<string, string> = {};
+      if (cfg.apiKey?.trim()) {
+        headers.Authorization = `Bearer ${cfg.apiKey.trim()}`;
+      }
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 8000);
+      try {
+        const res = await fetch(`${urlCheck.normalizedUrl}${probePath}`, {
+          method: "GET",
+          headers,
+          signal: controller.signal,
+        });
+        if (res.ok) {
+          return { ok: true, statusText: `Connected to VoxCPM2 (${cfg.apiFormat}) endpoint.` };
+        }
+        return {
+          ok: false,
+          statusText: redactPotentialKey(
+            `VoxCPM2 endpoint check returned HTTP ${res.status} at ${probePath}.`,
+            tokenForRedaction,
+          ),
+        };
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    const apiKey = rawSecret;
     if (provider === "elevenlabs") {
       const res = await fetch("https://api.elevenlabs.io/v1/user", {
         headers: { "xi-api-key": apiKey },
@@ -62,7 +105,7 @@ async function verifyProviderKey(
     return { ok: false, statusText: `fal.ai returned HTTP ${res.status}.` };
   } catch (err) {
     const raw = err instanceof Error ? err.message : "Network error reaching provider.";
-    return { ok: false, statusText: redactPotentialKey(raw, apiKey) };
+    return { ok: false, statusText: redactPotentialKey(raw, tokenForRedaction) };
   }
 }
 
