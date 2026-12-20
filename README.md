@@ -2,10 +2,10 @@
 
 Multi-stage AI video production SaaS platform built as a TypeScript monorepo.
 
-## Current Status: Phase 1 — Foundation
-Phase 1 establishes the monorepo architecture, workspace packages, TypeScript configurations, Next.js web app shell, dedicated worker scaffold, Supabase local config placeholder, Zod environment validation, unit tests, and architecture documentation.
+## Current Status: Phase 2 — Website UI & Design System
+Phase 1 (foundation, monorepo packages, env validation, worker scaffold) and Phase 2 (responsive dark design system, public marketing pages, auth pages, creator dashboard, 6-stage interactive creation workspace, and full admin layout) are complete and verified.
 
-No fake AI integrations are included; real integrations begin in Phases 3–9.
+No fake AI integrations, testimonials, or simulated generation progress are included; real backend integrations begin in Phases 3–10.
 
 ## Workspace Structure
 - `apps/web` — Next.js App Router application + Tailwind CSS + shadcn/ui config + `/api/v1/health`
