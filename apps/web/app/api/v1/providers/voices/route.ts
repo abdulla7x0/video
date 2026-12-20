@@ -1,18 +1,29 @@
 import { NextResponse } from "next/server";
-import {
-  createElevenLabsProvider,
-  getProviderConfigurationStatus,
-} from "@/lib/ai/providers";
+import { resolveProviderCredential } from "@/lib/ai/api-keys";
+import { createElevenLabsProvider } from "@/lib/ai/providers";
+import { isSupabasePublicConfigured } from "@/lib/supabase/config";
+import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  if (!getProviderConfigurationStatus().elevenlabsAudio) {
+  let userId: string | null = null;
+  if (isSupabasePublicConfigured()) {
+    const supabase = await createServerSupabaseClient();
+    const {
+      data: { user },
+    } = await supabase.auth.getUser();
+    userId = user?.id ?? null;
+  }
+
+  const cred = await resolveProviderCredential("elevenlabs", userId);
+  if (!cred) {
     return NextResponse.json(
       {
         error: {
           code: "ELEVENLABS_NOT_CONFIGURED",
-          message: "ELEVENLABS_API_KEY is not configured on the server.",
+          message:
+            "No ElevenLabs API key configured. Add your key in Dashboard → API Keys or set ELEVENLABS_API_KEY on the server.",
         },
       },
       { status: 503 },
@@ -20,7 +31,7 @@ export async function GET() {
   }
 
   try {
-    const provider = createElevenLabsProvider();
+    const provider = createElevenLabsProvider({ apiKey: cred.apiKey });
     const voices = await provider.listVoices();
     return NextResponse.json({ voices }, { status: 200 });
   } catch (err) {

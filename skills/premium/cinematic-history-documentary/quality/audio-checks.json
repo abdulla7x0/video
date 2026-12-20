@@ -1,0 +1,8 @@
+{
+  "checks": [
+    { "id": "loudness", "targetLufs": -14, "tolerance": 1.5 },
+    { "id": "peak", "maxTruePeakDbtp": -1.0 },
+    { "id": "missing_segments", "allowMissing": false },
+    { "id": "music_ducking", "required": true }
+  ]
+}

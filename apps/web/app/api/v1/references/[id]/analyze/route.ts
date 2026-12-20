@@ -3,7 +3,8 @@ import { runReferenceAnalyzerAgent } from "@ai-video-studio/ai-orchestrator";
 import { ProviderApiError, type InlineMediaPart } from "@ai-video-studio/ai-providers";
 import { DATABASE_TABLES, type ReferenceAssetRow } from "@ai-video-studio/database";
 import { uuidSchema } from "@ai-video-studio/validation";
-import { createGeminiProvider, isGeminiConfigured } from "@/lib/ai/gemini";
+import { resolveProviderCredential } from "@/lib/ai/api-keys";
+import { createGeminiProvider } from "@/lib/ai/gemini";
 import { isR2Configured, readStoredObjectBytes } from "@/lib/storage/r2";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
@@ -15,12 +16,14 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
   const auth = await requireApiUser();
   if (isAuthFailure(auth)) return auth.errorResponse;
 
-  if (!isGeminiConfigured()) {
+  const geminiCred = await resolveProviderCredential("gemini", auth.user.id);
+  if (!geminiCred) {
     return NextResponse.json(
       {
         error: {
           code: "GEMINI_NOT_CONFIGURED",
-          message: "GEMINI_API_KEY is not configured on the server.",
+          message:
+            "No Gemini API key configured. Add your free Google AI Studio key in Dashboard → API Keys or set GEMINI_API_KEY on the server.",
         },
       },
       { status: 503 },
@@ -109,7 +112,10 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
   }
 
   try {
-    const provider = createGeminiProvider();
+    const provider = createGeminiProvider({
+      apiKey: geminiCred.apiKey,
+      defaultModel: geminiCred.defaultModel,
+    });
     const analysis = await runReferenceAnalyzerAgent({
       provider,
       mediaKeys,

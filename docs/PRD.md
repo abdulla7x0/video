@@ -1,32 +1,35 @@
-# AI Video Studio — Product Requirements Summary
+# AI Video Skills Platform — Product Requirements Document (PRD)
 
-## Product Definition
-- **Product category:** Public AI-powered video production SaaS.
-- **Core promise:** Turn an idea or reference video into a finished, professionally assembled video without requiring users to learn AI models, prompts, 3D software, camera direction, or video editing.
-- **Business model:** Subscription + credits (never unlimited flat-rate video generation).
+> **Product Promise:** "Give your AI the skills to create better videos."
 
-## Seven Specialized Studios
-All seven studios share one production engine driven by `@ai-video-studio/studio-config`:
-1. Stickman Studio (MVP)
-2. Documentary Studio (MVP)
-3. Pixel 3D Studio (Expansion)
-4. Roblox Story Studio (Expansion)
-5. Photorealistic 3D Studio (Expansion)
-6. Cinematic Documentary Studio (Expansion)
-7. 2D Animation Studio (Expansion)
+## 1. What This Product Is
+A specialized **skill marketplace and distribution platform** where users discover, inspect, download, and manage professional AI video-production skills—and install them into **Google Antigravity**, **Claude Code**, or other compatible AI coding agents.
 
-Studios remain marked `operational: false` until their real end-to-end generation workflow passes verification.
+The AI agent is the worker (running on the user's computer).
+The skill package is the expertise and workflow.
+This web platform handles discovery, documentation, style browsing, compatibility guidance, package validation, versioning, distribution, creator submissions, and admin moderation.
 
-## Phased Rollout
-- **Phase 1:** Foundation and project setup (current).
-- **Phase 2:** UI and design system.
-- **Phase 3:** Authentication and database (Supabase + RLS).
-- **Phase 4:** Reference management (R2 uploads + safe URL validation).
-- **Phase 5:** Gemini intelligence (analysis, scripts, storyboards).
-- **Phase 6:** AI provider integrations (fal.ai, image, voice, capability registry).
-- **Phase 7:** Automatic production orchestrator (Inngest jobs, retries, webhooks).
-- **Phase 8:** Video rendering engine (FFmpeg in `apps/worker`).
-- **Phase 9:** Credits and payments (ledger, Stripe adapter, refunds).
-- **Phase 10:** Admin dashboard (server-side RBAC).
-- **Phase 11:** Testing and security.
-- **Phase 12:** Production deployment.
+## 2. What This Product Is NOT (MVP)
+- Not an AI video-generation model or replacement for Runway, Kling, or Sora.
+- Not a CapCut or Premiere Pro competitor.
+- Not a generic prompt marketplace.
+- Not a hosted video-rendering SaaS with per-video credits, FFmpeg worker queues, or server-side video generation APIs.
+
+## 3. Target Users
+YouTube, TikTok, Instagram Reels, faceless, documentary, and short-form creators; video editors; content agencies; AI enthusiasts; and beginners who cannot use complex editing software.
+
+## 4. MVP Scope
+- Searchable skill catalog with 7 admin-manageable categories (3D Video, Documentary, 2D Animation, Social Media, Video Editing, Research & Creative Tools, Technical Skills).
+- Video Styles Library (editorial visual discovery without claiming affiliation with protected IP).
+- Skill Detail Pages (`/skills/[slug]`) with full quality/safety disclosures, API cost disclosures, version history, changelogs, compatibility guides, and versioned ZIP downloads.
+- Honest installation adapters for Google Antigravity, Claude Code, and generic compatible agents.
+- User Dashboard (account, downloaded skills history, favorites, recently accessed, future purchases).
+- Creator Dashboard (drafts, ZIP upload, metadata/media, review submission, versioned updates, real download analytics).
+- Admin Dashboard (server-side RBAC, package review/approval/rejection/quarantine, categories/tags, featuring, reports, announcements, audit logs, real platform analytics).
+
+## 5. Honesty & Safety Principles
+- No fake testimonials, download counts, ratings, or activity metrics.
+- Clearly label any seed/demo content.
+- Never advertise a skill as free without disclosing paid external API requirements.
+- Treat third-party skill ZIPs as untrusted code; validate, scan/quarantine, require admin approval, warn on executable scripts, and never auto-execute downloaded scripts.
+- Never show fake one-click install buttons or fake checkout flows.

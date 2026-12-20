@@ -1,0 +1,40 @@
+{
+  "slug": "cinematic-history-documentary",
+  "title": "Cinematic History Documentary",
+  "category": "Documentary",
+  "version": "1.0.0",
+  "format": "long_form",
+  "aspectRatio": "16:9",
+  "supportedDurationsSeconds": [300, 600, 900, 1200],
+  "accessLevel": "premium",
+  "tagline": "Chaptered historical storytelling with grounded lighting and authoritative narration.",
+  "description": "Orchestrates long-form historical documentaries (5–20 minutes) using batched scene generation, cohesive period visual direction, chapter cards, multi-segment narration, and ducked cinematic music.",
+  "requiredCapabilities": ["llm", "image", "video", "tts", "music", "sfx"],
+  "recommendedProviders": ["fal", "elevenlabs", "google_tts"],
+  "defaultBatchSize": 6,
+  "allowedTools": [
+    "llm.research",
+    "llm.script",
+    "llm.storyboard",
+    "media.generate_image",
+    "media.generate_video",
+    "audio.synthesize_tts",
+    "audio.attach_music",
+    "audio.attach_sfx",
+    "worker.ffmpeg_render",
+    "worker.quality_check"
+  ],
+  "qualityChecks": [
+    "Cold open establishes stakes inside the first 15 seconds",
+    "Historical claims separated cleanly from speculation",
+    "All narration segments exist and pass -14 LUFS loudness check",
+    "Every batch finishes without missing clips before final assembly"
+  ],
+  "costEstimateRules": {
+    "estimatedScenesPerMinute": 5,
+    "platformCreditsPerMinuteBase": 4,
+    "requiresExternalMediaApi": true,
+    "requiresExternalTtsApi": true
+  },
+  "executionMode": "declarative_allowlisted"
+}

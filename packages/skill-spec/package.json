@@ -1,0 +1,20 @@
+{
+  "name": "@ai-video-studio/skill-spec",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Canonical AI Video Skills package specification, category seeds, agent adapters, and safety validators",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "clean": "rm -rf dist"
+  },
+  "dependencies": {
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  }
+}

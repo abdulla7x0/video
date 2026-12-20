@@ -1,0 +1,19 @@
+{
+  "slug": "interesting-facts-shorts",
+  "title": "Interesting Facts Shorts",
+  "category": "Facts",
+  "version": "1.0.0",
+  "format": "short_form",
+  "aspectRatio": "9:16",
+  "supportedDurationsSeconds": [15, 30, 60],
+  "accessLevel": "free",
+  "tagline": "Crisp high-retention vertical facts engineered with clean pacing and captions.",
+  "description": "Produces curiosity-driven fact shorts featuring instant opening hooks, frequent visual resets, synced bold captions, and clean narration.",
+  "requiredCapabilities": ["llm", "image", "video", "tts"],
+  "recommendedProviders": ["fal", "google_tts", "elevenlabs"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.research", "llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_music", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Facts verified before scripting", "Opening visual hook within 1.5 seconds", "Zero missing segments before export"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 12, "platformCreditsPerMinuteBase": 5, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

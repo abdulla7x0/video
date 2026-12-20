@@ -1,0 +1,19 @@
+{
+  "slug": "gaming-story-shorts",
+  "title": "Gaming Story Shorts",
+  "category": "Gaming",
+  "version": "1.0.0",
+  "format": "short_form",
+  "aspectRatio": "9:16",
+  "supportedDurationsSeconds": [30, 60, 90],
+  "accessLevel": "free",
+  "tagline": "Fast-paced original blocky/stylized stories built for short-form twists.",
+  "description": "Creates original stylized gaming-inspired narratives with sharp hooks, escalation, reaction beats, and bold vertical captions without protected game IP.",
+  "requiredCapabilities": ["llm", "image", "video", "tts"],
+  "recommendedProviders": ["fal", "elevenlabs", "google_tts"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_sfx", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Zero protected game trademarks or ripped assets", "Consistent character styling across scenes", "Narration normalized to -14 LUFS"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 11, "platformCreditsPerMinuteBase": 5, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

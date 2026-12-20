@@ -1,42 +1,44 @@
-import { IntegrationNotice } from "@/components/ui/integration-notice";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function PrivacyPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-4 py-16 sm:px-6 lg:px-8">
-      <SectionHeading
-        eyebrow="Legal"
-        title="Privacy Policy (Draft)"
-        description="Placeholder privacy policy outlining intended data protection practices prior to legal review."
-      />
-      <IntegrationNotice
-        title="Pre-launch draft"
-        description="Update with finalized processor disclosures, retention timelines, and regional privacy rights before Phase 12 launch."
-        phase="Phase 12"
-      />
-      <div className="space-y-6 text-sm leading-relaxed text-muted-foreground">
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-12 sm:px-6 text-sm leading-relaxed text-muted-foreground">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Privacy Policy &amp; BYOK Key Handling</h1>
+        <p className="text-xs">Effective: {SITE_CONFIG.legalEffectiveDate}</p>
+
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">1. Private Media Storage</h2>
+          <h2 className="text-base font-semibold text-foreground">1. Your API Keys (Browser-Only Default)</h2>
           <p>
-            Uploaded references and exported videos are stored in private object storage buckets
-            and accessed via time-limited signed URLs.
+            When you connect an AI provider key in Script Studio, it is encrypted inside your browser using a non-extractable Web Crypto AES-256-GCM key stored in IndexedDB. Requests are sent directly from your browser to your selected provider. By default, your API key never touches {SITE_CONFIG.name}&apos;s servers and is never logged.
           </p>
         </section>
+
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">2. Third-Party AI Processors</h2>
+          <h2 className="text-base font-semibold text-foreground">2. Stateless CORS Proxy Fallback</h2>
           <p>
-            Generation workflows transmit necessary prompts, frames, or text to configured AI
-            providers (such as Gemini, fal.ai, and TTS providers) solely to fulfill user requests.
+            If a provider blocks direct browser requests due to CORS rules, our thin pass-through proxy forwards your request per call. The proxy keeps zero logs of API keys, prompts, or generated scripts and persists nothing to disk or database.
           </p>
         </section>
+
         <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">3. Deletion &amp; Retention</h2>
+          <h2 className="text-base font-semibold text-foreground">3. Optional Cross-Device Sync</h2>
           <p>
-            Users will be able to delete individual reference files, projects, and their full
-            account data once account management is wired in Phase 3+.
+            Cross-device sync is OFF by default. If you explicitly opt in, your API key is encrypted with AES-256-GCM using a server-only environment secret and decrypted only in memory when needed. You can wipe your key everywhere at any time via &ldquo;Delete my key&rdquo;.
           </p>
         </section>
-      </div>
+
+        <section className="space-y-2">
+          <h2 className="text-base font-semibold text-foreground">4. Account Data &amp; Scripts</h2>
+          <p>
+            We store account metadata, saved scripts (never API keys unless sync is enabled), download history, and Stripe subscription status. Analytics hooks must never capture keys or prompt contents.
+          </p>
+        </section>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

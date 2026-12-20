@@ -1,0 +1,19 @@
+{
+  "slug": "long-form-educational-video",
+  "title": "Long-form Educational Video",
+  "category": "YouTube",
+  "version": "1.0.0",
+  "format": "long_form",
+  "aspectRatio": "16:9",
+  "supportedDurationsSeconds": [300, 600, 900, 1200],
+  "accessLevel": "premium",
+  "tagline": "Structured YouTube lessons built for clarity, chapters, and retention.",
+  "description": "Transforms dense topics into well-paced 5–20 minute educational videos complete with chapters, analogies, batched scenes, and configurable subtitles.",
+  "requiredCapabilities": ["llm", "image", "video", "tts", "music"],
+  "recommendedProviders": ["fal", "google_tts", "elevenlabs"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.research", "llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_music", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Clear chapter structure and recaps", "All scenes batched & verified before render", "Voice clarity at -14 LUFS"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 5, "platformCreditsPerMinuteBase": 4, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

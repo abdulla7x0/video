@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
+import Link from "next/link";
+import { ArrowRight, KeyRound } from "lucide-react";
 import type { ProfileRow } from "@ai-video-studio/database";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { IntegrationNotice } from "@/components/ui/integration-notice";
@@ -131,6 +133,28 @@ export default function SettingsPage() {
             </Button>
           </form>
         </CardContent>
+      </Card>
+
+      <Card className="border-emerald-500/25 bg-emerald-500/5">
+        <CardHeader className="flex-row items-center justify-between gap-4 space-y-0">
+          <div className="space-y-1">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <KeyRound className="h-4 w-4 text-emerald-300" />
+              Bring Your Own API Keys
+            </CardTitle>
+            <CardDescription>
+              Connect Google Gemini (free tier, no card), ElevenLabs, or fal.ai with live
+              connection testing and step-by-step setup guides.
+            </CardDescription>
+          </div>
+          <Link
+            href="/dashboard/api-keys"
+            className={buttonVariants({ variant: "accent", size: "sm" })}
+          >
+            Manage keys
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </CardHeader>
       </Card>
 
       <Card className="border-red-500/20">

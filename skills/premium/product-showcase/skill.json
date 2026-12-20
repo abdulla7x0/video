@@ -1,0 +1,19 @@
+{
+  "slug": "product-showcase",
+  "title": "Product Showcase",
+  "category": "Marketing",
+  "version": "1.0.0",
+  "format": "short_form",
+  "aspectRatio": "9:16",
+  "supportedDurationsSeconds": [15, 30, 60],
+  "accessLevel": "premium",
+  "tagline": "Clean studio-lit product launch reels with crisp value callouts.",
+  "description": "Turns product benefits and user-supplied references into sleek vertical showcase clips featuring hero macro reveals and clear CTAs.",
+  "requiredCapabilities": ["llm", "image", "video", "tts", "music"],
+  "recommendedProviders": ["fal", "elevenlabs", "google_tts"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_music", "audio.attach_sfx", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Hero product visible within 2 seconds", "Closing CTA readable on mobile", "Loudness normalized to -14 LUFS"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 10, "platformCreditsPerMinuteBase": 5, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

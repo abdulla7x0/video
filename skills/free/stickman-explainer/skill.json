@@ -1,0 +1,39 @@
+{
+  "slug": "stickman-explainer",
+  "title": "Stickman Explainer",
+  "category": "3D animation",
+  "version": "1.0.0",
+  "format": "short_form",
+  "aspectRatio": "9:16",
+  "supportedDurationsSeconds": [30, 60, 90],
+  "accessLevel": "free",
+  "tagline": "Minimalist 2D stickman storytelling inside atmospheric 3D worlds.",
+  "description": "Turns psychology, finance, or everyday topics into crisp vertical visual metaphors starring expressive stick-figure characters, timed narration, and readable captions.",
+  "requiredCapabilities": ["llm", "image", "video", "tts"],
+  "recommendedProviders": ["fal", "elevenlabs", "google_tts"],
+  "defaultBatchSize": 6,
+  "allowedTools": [
+    "llm.script",
+    "llm.storyboard",
+    "media.generate_image",
+    "media.generate_video",
+    "audio.synthesize_tts",
+    "audio.attach_music",
+    "audio.attach_sfx",
+    "worker.ffmpeg_render",
+    "worker.quality_check"
+  ],
+  "qualityChecks": [
+    "First visual hook appears within 1.5 seconds",
+    "Narration normalized to -14 LUFS with zero clipping",
+    "Captions stay within 9:16 mobile safe zone",
+    "Zero missing or silent scenes before MP4 export"
+  ],
+  "costEstimateRules": {
+    "estimatedScenesPerMinute": 10,
+    "platformCreditsPerMinuteBase": 5,
+    "requiresExternalMediaApi": true,
+    "requiresExternalTtsApi": true
+  },
+  "executionMode": "declarative_allowlisted"
+}

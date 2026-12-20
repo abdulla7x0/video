@@ -1,0 +1,19 @@
+{
+  "slug": "realistic-science-explainer",
+  "title": "Realistic Science Explainer",
+  "category": "3D animation",
+  "version": "1.0.0",
+  "format": "long_form",
+  "aspectRatio": "16:9",
+  "supportedDurationsSeconds": [300, 600, 900],
+  "accessLevel": "premium",
+  "tagline": "Precision PBR-inspired science and engineering deep dives.",
+  "description": "Structures technical explanations progressing from exterior silhouette to internal cutaway mechanics with calm narration and clean 16:9 pacing.",
+  "requiredCapabilities": ["llm", "image", "video", "tts", "music"],
+  "recommendedProviders": ["fal", "google_tts", "elevenlabs"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.research", "llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_music", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Physical mechanism stages accurately ordered", "Clean macro cutaway framing", "Integrated loudness -14 LUFS"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 5, "platformCreditsPerMinuteBase": 5, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

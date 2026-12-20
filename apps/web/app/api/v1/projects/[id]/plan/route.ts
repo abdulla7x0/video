@@ -9,7 +9,8 @@ import { DATABASE_TABLES, type ProjectRow } from "@ai-video-studio/database";
 import type { StyleProfileAnalysis } from "@ai-video-studio/shared-types";
 import { getStudioBySlug } from "@ai-video-studio/studio-config";
 import { uuidSchema } from "@ai-video-studio/validation";
-import { createGeminiProvider, isGeminiConfigured } from "@/lib/ai/gemini";
+import { resolveProviderCredential } from "@/lib/ai/api-keys";
+import { createGeminiProvider } from "@/lib/ai/gemini";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
 interface RouteParams {
@@ -24,12 +25,14 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
   const auth = await requireApiUser();
   if (isAuthFailure(auth)) return auth.errorResponse;
 
-  if (!isGeminiConfigured()) {
+  const geminiCred = await resolveProviderCredential("gemini", auth.user.id);
+  if (!geminiCred) {
     return NextResponse.json(
       {
         error: {
           code: "GEMINI_NOT_CONFIGURED",
-          message: "GEMINI_API_KEY is not configured on the server.",
+          message:
+            "No Gemini API key configured. Add your free Google AI Studio key in Dashboard → API Keys or set GEMINI_API_KEY on the server.",
         },
       },
       { status: 503 },
@@ -76,7 +79,10 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
     .maybeSingle<{ analysis: StyleProfileAnalysis }>();
 
   try {
-    const provider = createGeminiProvider();
+    const provider = createGeminiProvider({
+      apiKey: geminiCred.apiKey,
+      defaultModel: geminiCred.defaultModel,
+    });
 
     const plan = await runCreativeDirectorAgent({
       provider,

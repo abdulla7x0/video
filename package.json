@@ -14,7 +14,7 @@
     "dev": "npm run dev --workspace=@ai-video-studio/web",
     "dev:worker": "npm run start --workspace=@ai-video-studio/worker",
     "build": "npm run build:packages && npm run build:worker && npm run build:web",
-    "build:packages": "npm run build --workspace=@ai-video-studio/shared-types && npm run build --workspace=@ai-video-studio/validation && npm run build --workspace=@ai-video-studio/studio-config && npm run build --workspace=@ai-video-studio/billing && npm run build --workspace=@ai-video-studio/database && npm run build --workspace=@ai-video-studio/ai-providers && npm run build --workspace=@ai-video-studio/ai-orchestrator && npm run build --workspace=@ai-video-studio/video-engine",
+    "build:packages": "npm run build --workspace=@ai-video-studio/shared-types && npm run build --workspace=@ai-video-studio/validation && npm run build --workspace=@ai-video-studio/skill-spec && npm run build --workspace=@ai-video-studio/skill-engine && npm run build --workspace=@ai-video-studio/audio-engine && npm run build --workspace=@ai-video-studio/studio-config && npm run build --workspace=@ai-video-studio/billing && npm run build --workspace=@ai-video-studio/database && npm run build --workspace=@ai-video-studio/ai-providers && npm run build --workspace=@ai-video-studio/ai-orchestrator && npm run build --workspace=@ai-video-studio/video-engine",
     "build:web": "npm run build --workspace=@ai-video-studio/web",
     "build:worker": "npm run build --workspace=@ai-video-studio/worker",
     "typecheck": "npm run build:packages && npm run typecheck --workspace=@ai-video-studio/worker && npm run typecheck --workspace=@ai-video-studio/web",

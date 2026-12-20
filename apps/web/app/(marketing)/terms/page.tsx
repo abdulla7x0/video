@@ -1,42 +1,28 @@
-import { IntegrationNotice } from "@/components/ui/integration-notice";
-import { SectionHeading } from "@/components/ui/section-heading";
+import { SiteHeader } from "@/components/marketing/site-header";
+import { SiteFooter } from "@/components/marketing/site-footer";
+import { SITE_CONFIG } from "@/lib/site-config";
 
 export default function TermsPage() {
   return (
-    <div className="mx-auto max-w-3xl space-y-8 px-4 py-16 sm:px-6 lg:px-8">
-      <SectionHeading
-        eyebrow="Legal"
-        title="Terms of Service (Draft)"
-        description="Placeholder legal structure to be reviewed by qualified counsel before public launch."
-      />
-      <IntegrationNotice
-        title="Pre-launch draft"
-        description="Final terms covering billing, refunds, copyright, acceptable use, and AI disclosures must be approved before Phase 12 launch."
-        phase="Phase 12"
-      />
-      <div className="space-y-6 text-sm leading-relaxed text-muted-foreground">
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">1. Reference Media Rights</h2>
-          <p>
-            Users may only upload files or submit URLs they have the legal rights and permissions to
-            process. Arbitrary downloading of restricted third-party platforms is prohibited.
-          </p>
-        </section>
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">2. Credits &amp; Subscriptions</h2>
-          <p>
-            Credits are estimated and reserved before generation begins. Unused credits from
-            permanently failed jobs are refunded to the user&apos;s credit ledger.
-          </p>
-        </section>
-        <section className="space-y-2">
-          <h2 className="text-base font-semibold text-foreground">3. Acceptable Use &amp; Consent</h2>
-          <p>
-            Users must not generate abusive, infringing, or unauthorized likeness/voice content.
-            AI-generated media disclosures apply where required by law or platform rules.
-          </p>
-        </section>
-      </div>
+    <div className="flex min-h-screen flex-col bg-background">
+      <SiteHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 space-y-5 px-4 py-12 sm:px-6 text-sm leading-relaxed text-muted-foreground">
+        <h1 className="text-3xl font-bold tracking-tight text-foreground">Terms of Service</h1>
+        <p className="text-xs">Effective: {SITE_CONFIG.legalEffectiveDate}</p>
+        <p>
+          {SITE_CONFIG.name} provides packaged Video Style Skill documentation/workflows and the BYOK Script Studio interface. Videos are executed on your local machine using your own AI agent and tools.
+        </p>
+        <p>
+          You are responsible for complying with the terms of any third-party AI API provider whose key you supply in Script Studio, as well as verifying you hold rights to any reference footage or assets you process locally.
+        </p>
+        <p>
+          Third-party submitted skill packages are treated as untrusted until reviewed. Always inspect scripts before running them on your computer.
+        </p>
+        <p>
+          Pro subscriptions renew automatically until cancelled through the Stripe Customer Portal and are covered by our {SITE_CONFIG.pricing.refundWindowDays}-day refund policy.
+        </p>
+      </main>
+      <SiteFooter />
     </div>
   );
 }

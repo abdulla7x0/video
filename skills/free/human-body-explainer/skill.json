@@ -1,0 +1,19 @@
+{
+  "slug": "human-body-explainer",
+  "title": "Human Body Explainer",
+  "category": "Educational",
+  "version": "1.0.0",
+  "format": "short_form",
+  "aspectRatio": "9:16",
+  "supportedDurationsSeconds": [30, 60, 90],
+  "accessLevel": "free",
+  "tagline": "Clear, scientifically grounded anatomical and health explainers.",
+  "description": "Structures biology and health questions into visual cause-and-effect cutaway sequences with accurate terminology and readable vertical subtitles.",
+  "requiredCapabilities": ["llm", "image", "video", "tts"],
+  "recommendedProviders": ["fal", "google_tts", "elevenlabs"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.research", "llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_music", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Terminology accurate and free of medical overclaims", "Narration normalized to -14 LUFS", "Captions stay inside 9:16 safe zone"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 9, "platformCreditsPerMinuteBase": 5, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

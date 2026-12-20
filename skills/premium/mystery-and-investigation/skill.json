@@ -1,0 +1,19 @@
+{
+  "slug": "mystery-and-investigation",
+  "title": "Mystery and Investigation",
+  "category": "Documentary",
+  "version": "1.0.0",
+  "format": "long_form",
+  "aspectRatio": "16:9",
+  "supportedDurationsSeconds": [300, 600, 900, 1200],
+  "accessLevel": "premium",
+  "tagline": "Atmospheric low-key reconstructions, timeline clues, and suspenseful pacing.",
+  "description": "Guides long-form mystery and investigative narratives through eerie cold opens, clue progression, restrained soundscapes, and fact-vs-theory clarity.",
+  "requiredCapabilities": ["llm", "image", "video", "tts", "music", "sfx"],
+  "recommendedProviders": ["fal", "elevenlabs", "google_tts"],
+  "defaultBatchSize": 6,
+  "allowedTools": ["llm.research", "llm.script", "llm.storyboard", "media.generate_image", "media.generate_video", "audio.synthesize_tts", "audio.attach_music", "audio.attach_sfx", "worker.ffmpeg_render", "worker.quality_check"],
+  "qualityChecks": ["Confirmed facts separated from theories", "Cold open establishes tension inside 15s", "All batched scenes and narration segments present"],
+  "costEstimateRules": { "estimatedScenesPerMinute": 5, "platformCreditsPerMinuteBase": 4, "requiresExternalMediaApi": true, "requiresExternalTtsApi": true },
+  "executionMode": "declarative_allowlisted"
+}

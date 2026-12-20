@@ -6,16 +6,20 @@ export function isGeminiConfigured(): boolean {
   return Boolean(env.GEMINI_API_KEY);
 }
 
-export function createGeminiProvider(): GeminiIntelligenceProvider {
+export function createGeminiProvider(override?: {
+  apiKey?: string;
+  defaultModel?: string;
+}): GeminiIntelligenceProvider {
   if (typeof window !== "undefined") {
     throw new Error("createGeminiProvider() must only run on the server.");
   }
   const env = getServerEnv();
-  if (!env.GEMINI_API_KEY) {
+  const apiKey = override?.apiKey?.trim() || env.GEMINI_API_KEY;
+  if (!apiKey) {
     throw new Error("GEMINI_API_KEY is not configured.");
   }
   return new GeminiIntelligenceProvider({
-    apiKey: env.GEMINI_API_KEY,
-    defaultModel: env.GEMINI_TEXT_MODEL,
+    apiKey,
+    defaultModel: override?.defaultModel?.trim() || env.GEMINI_TEXT_MODEL,
   });
 }

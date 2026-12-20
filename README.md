@@ -1,50 +1,63 @@
-# AI Video Studio
+# SkillReel
 
-Multi-stage AI video production SaaS platform built as a TypeScript monorepo.
+**Teach your AI any video style.**
 
-## Current Status: All 12 Phases Implemented (Ready for Live Cloud Provisioning)
-All 12 implementation phases are built and verified locally: monorepo architecture, dark SaaS UI & 7 studio configs, Supabase SSR auth + 20-table RLS PostgreSQL schema + atomic credit RPCs, private R2 uploads with magic-byte checks & SSRF guards, Gemini intelligence agents, fal.ai & ElevenLabs adapters, durable Inngest orchestrator, dedicated FFmpeg Docker worker, replaceable Stripe payment adapter + webhooks, RBAC admin dashboard + audit logs, HTTP security headers + rate limiting + cross-cutting security audit tests, CI workflow, Docker Compose config, and production deployment guide.
+SkillReel is a curated subscription library of **Video Style Skills** for AI coding agents (Claude Code, Antigravity, Cursor, Codex, etc.), plus an **AI Script Studio** that runs directly on the **user's own API key (BYOK)**.
 
-Next step: provision live cloud accounts/secrets using [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and complete the pre-launch end-to-end smoke test checklist.
+- **NOT** a video generator and **NOT** a video editor. We build no video model and carry zero AI generation costs.
+- The **AI agent** is the worker on your computer.
+- The **Skill** is a packaged ZIP workflow (`SKILL.md`, style analysis, prompt templates, tool setup, editing rules, checklist, examples, `script_template`, `script_rules`).
+- **Pro** is **$5/month** ($48/year) strictly for the full skill library, updates, and unlimited saved scripts.
 
-Live two-account Supabase testing requires provisioning a Supabase project, filling `.env.local`, and applying `supabase/migrations/202612200001_initial_schema.sql` + `supabase/seed.sql`.
+---
 
-## Workspace Structure
-- `apps/web` — Next.js App Router application + Tailwind CSS + shadcn/ui config + `/api/v1/health`
-- `apps/worker` — Containerized worker scaffold (`Dockerfile` with FFmpeg)
-- `packages/shared-types` — Domain types and contracts
-- `packages/validation` — Environment, request, and capability validation (Zod)
-- `packages/studio-config` — Seven specialized studio configurations
-- `packages/ai-providers` — Provider-agnostic interfaces (Gemini, fal.ai, audio, image)
-- `packages/ai-orchestrator` — Pipeline stage definitions and job transition rules
-- `packages/video-engine` — FFmpeg render contract
-- `packages/billing` — Credit estimation formula and ledger types
-- `packages/database` — Canonical database table constants
-- `supabase/` — Local config, migrations directory, and seed placeholder
-- `tests/` — Unit, integration, and E2E test directories
-- `docs/` — PRD, architecture, database, API, and deployment docs
+## Core Architecture
+- **Web App:** Next.js 15 App Router, TypeScript, Tailwind CSS (dark-first + light mode toggle), Framer Motion
+- **Auth & DB:** Supabase (Auth, PostgreSQL, Row Level Security)
+- **Payments:** Stripe Checkout, Customer Portal, webhooks (`customer.subscription.*`, `invoice.payment_failed` grace period, one-time packs)
+- **Skill Packaging:** Zero-dependency standards-compliant ZIP builder & validator (`apps/web/lib/zip.ts` + `apps/web/lib/skills/packager.ts`)
+- **BYOK Security:** Non-extractable Web Crypto AES-256-GCM key in IndexedDB encrypting the vault in `localStorage`. Direct browser streaming to Anthropic, OpenAI, Google Gemini, OpenRouter, or local Ollama/LM Studio. Thin stateless CORS proxy fallback (`/api/v1/ai/proxy`) with zero storage and zero logging. Optional AES-256-GCM server sync (`/api/v1/ai/settings`, OFF by default).
 
-## Package Manager
-This workspace uses **npm workspaces** (`package.json` `"workspaces": ["apps/*", "packages/*"]`). A `pnpm-workspace.yaml` is also present for compatibility with pnpm tooling.
+---
 
-## Commands
+## Quick Start
 ```bash
 npm install
-npm run build
-npm run typecheck
-npm run lint
-npm test
+cp .env.example .env.local
+# Fill in NEXT_PUBLIC_SUPABASE_* and STRIPE_* when ready
 npm run dev
 ```
+Open [http://localhost:3000](http://localhost:3000).
 
-## Environment Setup
-1. Copy `.env.example` to `.env.local`.
-2. Fill in credentials as each integration phase is implemented.
-3. Never commit `.env` or `.env.local` or expose non-`NEXT_PUBLIC_` variables to client code.
+## Database Setup (Supabase)
+1. Create a Supabase project.
+2. Run `supabase/migrations/202612210001_skillreel_schema.sql`.
+3. Run `supabase/seed_skillreel.sql` (seeds categories and tags).
+4. Promote your admin account:
+   ```sql
+   update public.profiles set role = 'super_admin' where id = '<your-auth-uuid>';
+   ```
 
-## Documentation
-- [Product Requirements](docs/PRD.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Database Design](docs/DATABASE.md)
-- [API Specification](docs/API.md)
-- [Deployment Guide](docs/DEPLOYMENT.md)
+## Stripe Setup
+1. Set `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+2. Optionally set `STRIPE_PRICE_PRO_MONTHLY` and `STRIPE_PRICE_PRO_YEARLY`.
+3. Register webhook endpoint: `https://<your-domain>/api/v1/stripe/webhook` for:
+   - `checkout.session.completed`
+   - `customer.subscription.created`
+   - `customer.subscription.updated`
+   - `customer.subscription.deleted`
+   - `invoice.payment_failed`
+
+## How to Rename the Platform
+Update `name`, `shortName`, `domain`, and `supportEmail` in **one file**: `apps/web/lib/site-config.ts`.
+
+## How to Add a Skill or Edit Script Templates
+Edit `apps/web/lib/skills/catalog-free.ts` or `apps/web/lib/skills/catalog-pro.ts`.
+Each skill's `scriptTemplate` and `scriptRules` are automatically injected into Script Studio's system prompt, and its ZIP package is built dynamically with `buildSkillPackageZip()`.
+
+## Verification Commands
+```bash
+npm run build
+npm run typecheck
+npm test
+```

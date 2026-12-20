@@ -1,37 +1,47 @@
-# AI Video Studio — Architecture
+# AI Video Skills Platform — MVP Architecture
 
-## Monorepo Layout
-- `apps/web`: Next.js App Router frontend + versioned `/api/v1` server endpoints.
-- `apps/worker`: Dedicated containerized worker for durable background orchestration and FFmpeg video rendering. Never run FFmpeg inside Next.js API routes.
-- `packages/shared-types`: Shared TypeScript domain contracts and unions.
-- `packages/validation`: Zod environment validation, request validation, and model capability checks.
-- `packages/studio-config`: Shared configuration registry for all seven studios.
-- `packages/ai-providers`: Provider-agnostic interfaces for text/multimodal (Gemini), video (fal.ai), image, and audio/TTS.
-- `packages/ai-orchestrator`: 10-stage pipeline definitions and job status transition rules.
-- `packages/video-engine`: Render job request/result interfaces for FFmpeg assembly.
-- `packages/billing`: Credit estimation formula and ledger entry types.
-- `packages/database`: Canonical table name registry (Supabase client/migrations arrive in Phase 3).
-- `supabase`: Local Supabase config, migrations directory, and seed placeholder.
-- `tests`: Unit, integration, and E2E test suites.
+## 1. Core Pivot Summary
+This repository previously implemented a hosted multi-stage AI video generator (`apps/worker` FFmpeg renderer, Inngest orchestration, fal.ai/ElevenLabs/Gemini generation pipelines, credit wallets, and Stripe billing).
 
-## Separation of Concerns
-Studios, frontend components, AI provider adapters, orchestration logic, billing/credits, media rendering, and database operations remain strictly isolated in dedicated packages.
+The **new MVP architecture** removes hosted video generation from the critical path and focuses strictly on **skill discovery, validation, versioning, storage, distribution, and moderation**:
 
-## Multi-Stage Production Pipeline
-1. Reference Analysis
-2. Creative Direction
-3. Scriptwriting
-4. Storyboarding
-5. Asset Generation
-6. Video Generation
-7. Audio Generation
-8. Video Assembly (FFmpeg worker)
-9. Quality Control
-10. Final Export
+```
+Users & Creators
+       │
+       ▼
+Next.js App Router (apps/web)
+  ├─ Public Marketplace (Home, Explore, /skills/[slug], Video Styles, How It Works)
+  ├─ User / Creator / Admin Dashboards (SSR + server-side RBAC)
+  └─ Secure Route Handlers (/api/v1/*)
+       │
+       ├──► Supabase Auth + PostgreSQL + RLS (metadata, versions, submissions, audit logs)
+       └──► Private Object Storage (Cloudflare R2 or Supabase Storage private bucket)
+               ├─ skill-packages/  (private, version-immutable ZIPs, signed download URLs)
+               └─ skill-media/     (validated covers, screenshots, preview clips)
 
-## Security Boundaries
-- Only `NEXT_PUBLIC_*` environment variables are browser-safe.
-- All third-party API keys remain server-side only.
-- Media storage uses private Cloudflare R2 buckets with presigned URLs.
-- Credits are reserved/deducted/refunded exclusively server-side via atomic PostgreSQL transactions (Phase 3/9).
-- URL reference handling must enforce SSRF protections and rights/API checks (Phase 4).
+User's Computer (Execution Happens Here — NOT on Platform Servers)
+  └─ Google Antigravity / Claude Code / Compatible AI Agent loads downloaded skill package
+```
+
+## 2. Monorepo Packages
+### Retained & Core
+- `apps/web` — Next.js App Router, TypeScript, Tailwind CSS, shadcn/ui conventions, SSR auth, security headers.
+- `packages/skill-spec` — *(New in Phase 1)* Canonical skill manifest types, 7 initial categories, agent compatibility adapters, safe-package validation rules, and Zod schemas.
+- `packages/database` — Canonical table constants & row types (to be migrated to marketplace schema in Phase 3).
+- `packages/shared-types` — Shared platform contracts.
+- `packages/validation` — Environment & general input validation (Zod).
+- `packages/studio-config` — Existing visual style presets (source material for the Video Styles Library in Phase 2).
+
+### Legacy Video-Generator Code (Scheduled for Pruning / Archival after User Sign-off)
+- `apps/worker` — FFmpeg Docker rendering worker & `docker-compose.yml`
+- `packages/ai-orchestrator` — Inngest 10-stage generation pipeline
+- `packages/ai-providers` — fal.ai / ElevenLabs / Gemini generation adapters
+- `packages/video-engine` — FFmpeg command builders & SRT generators
+- `packages/billing` — Per-video credit cost formulas & Stripe checkout coupling
+- `apps/web/app/api/inngest/`, `generation/`, `exports/`, `scenes/`, `providers/`, `references/`, `billing/`, `webhooks/fal/`, `webhooks/payments/`
+- Uncommitted BYOK files (`api-keys/`, `user_api_keys` migration)
+
+> **Why not deleted in Phase 1?** Existing uncommitted working-tree changes are preserved until explicitly confirmed before pruning.
+
+## 3. Future Extension Point (Post-MVP)
+A future hosted skill-execution workspace can be introduced as an isolated service (`apps/runner` or external sandbox) subscribing to a new `execution_runs` table—without modifying marketplace discovery, versioning, storage, or agent adapters.

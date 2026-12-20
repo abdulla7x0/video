@@ -7,12 +7,12 @@ import {
 import { DATABASE_TABLES, type ProjectRow } from "@ai-video-studio/database";
 import type { StyleProfileAnalysis } from "@ai-video-studio/shared-types";
 import { getStudioBySlug } from "@ai-video-studio/studio-config";
-import { createGeminiProvider, isGeminiConfigured } from "@/lib/ai/gemini";
+import { resolveProviderCredential } from "@/lib/ai/api-keys";
+import { createGeminiProvider } from "@/lib/ai/gemini";
 import {
   createElevenLabsProvider,
   createFalVideoProvider,
   getModelRegistry,
-  getProviderConfigurationStatus,
 } from "@/lib/ai/providers";
 import { getServerEnv } from "@/lib/env";
 import { isR2Configured, uploadBufferToR2 } from "@/lib/storage/r2";
@@ -110,8 +110,11 @@ export const produceVideoWorkflow = inngest.createFunction(
     });
 
     const storyboardResult = await step.run("generate-script-and-storyboard", async () => {
-      if (!isGeminiConfigured()) {
-        throw new Error("GEMINI_API_KEY is not configured.");
+      const geminiCred = await resolveProviderCredential("gemini", data.userId);
+      if (!geminiCred) {
+        throw new Error(
+          "No Gemini API key configured. Add one in Dashboard → API Keys or set GEMINI_API_KEY.",
+        );
       }
 
       const studio = getStudioBySlug(context.project.studio_slug ?? "documentary");
@@ -119,7 +122,10 @@ export const produceVideoWorkflow = inngest.createFunction(
         throw new Error(`Unknown studio slug: ${context.project.studio_slug}`);
       }
 
-      const gemini = createGeminiProvider();
+      const gemini = createGeminiProvider({
+        apiKey: geminiCred.apiKey,
+        defaultModel: geminiCred.defaultModel,
+      });
       const plan = await runCreativeDirectorAgent({
         provider: gemini,
         studio,
@@ -219,9 +225,11 @@ export const produceVideoWorkflow = inngest.createFunction(
     });
 
     await step.run("submit-scene-video-jobs", async () => {
-      const providers = getProviderConfigurationStatus();
-      if (!providers.falVideo) {
-        throw new Error("FAL_KEY is not configured.");
+      const falCred = await resolveProviderCredential("fal", data.userId);
+      if (!falCred) {
+        throw new Error(
+          "No fal.ai API key configured. Add one in Dashboard → API Keys or set FAL_KEY.",
+        );
       }
 
       const registry = getModelRegistry();
@@ -236,7 +244,7 @@ export const produceVideoWorkflow = inngest.createFunction(
         throw new Error(`No compatible video model found for ${aspectRatio} ${resolution}.`);
       }
 
-      const fal = createFalVideoProvider();
+      const fal = createFalVideoProvider({ apiKey: falCred.apiKey });
       const admin = createServiceRoleSupabaseClient();
 
       for (const scene of storyboardResult.scenes) {
@@ -270,8 +278,8 @@ export const produceVideoWorkflow = inngest.createFunction(
     });
 
     await step.run("generate-narration-audio", async () => {
-      const providers = getProviderConfigurationStatus();
-      if (!providers.elevenlabsAudio || !isR2Configured()) {
+      const audioCred = await resolveProviderCredential("elevenlabs", data.userId);
+      if (!audioCred || !isR2Configured()) {
         return { skipped: true };
       }
 
@@ -295,7 +303,7 @@ export const produceVideoWorkflow = inngest.createFunction(
         .update({ status: "generating_audio", stage: "generating_audio", progress: 70 })
         .eq("id", data.generationJobId);
 
-      const audioProvider = createElevenLabsProvider();
+      const audioProvider = createElevenLabsProvider({ apiKey: audioCred.apiKey });
       const speech = await audioProvider.synthesizeSpeech({
         text: fullNarration,
         voiceId,
@@ -379,7 +387,13 @@ export const regenerateSceneWorkflow = inngest.createFunction(
         throw new Error("No compatible video model configured for scene regeneration.");
       }
 
-      const fal = createFalVideoProvider();
+      const falCred = await resolveProviderCredential("fal", data.userId);
+      if (!falCred) {
+        throw new Error(
+          "No fal.ai API key configured. Add one in Dashboard → API Keys or set FAL_KEY.",
+        );
+      }
+      const fal = createFalVideoProvider({ apiKey: falCred.apiKey });
       const submission = await fal.submitVideoJob({
         modelId: model.modelId,
         prompt: scene.prompt,

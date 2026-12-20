@@ -16,6 +16,7 @@
     "@ai-video-studio/billing": "*",
     "@ai-video-studio/database": "*",
     "@ai-video-studio/shared-types": "*",
+    "@ai-video-studio/skill-engine": "*",
     "@ai-video-studio/studio-config": "*",
     "@ai-video-studio/validation": "*",
     "@ai-video-studio/video-engine": "*",

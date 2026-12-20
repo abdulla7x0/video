@@ -22,26 +22,31 @@ export function getProviderConfigurationStatus() {
   };
 }
 
-export function createFalVideoProvider(): FalVideoProvider {
+export function createFalVideoProvider(override?: { apiKey?: string }): FalVideoProvider {
   const env = getServerEnv();
-  if (!env.FAL_KEY) {
+  const apiKey = override?.apiKey?.trim() || env.FAL_KEY;
+  if (!apiKey) {
     throw new Error("FAL_KEY is not configured.");
   }
-  return new FalVideoProvider({ apiKey: env.FAL_KEY, registry: sharedRegistry });
+  return new FalVideoProvider({ apiKey, registry: sharedRegistry });
 }
 
-export function createFalImageProvider(): FalImageProvider {
+export function createFalImageProvider(override?: { apiKey?: string }): FalImageProvider {
   const env = getServerEnv();
-  if (!env.FAL_KEY) {
+  const apiKey = override?.apiKey?.trim() || env.FAL_KEY;
+  if (!apiKey) {
     throw new Error("FAL_KEY is not configured.");
   }
-  return new FalImageProvider({ apiKey: env.FAL_KEY });
+  return new FalImageProvider({ apiKey });
 }
 
-export function createElevenLabsProvider(): ElevenLabsAudioProvider {
+export function createElevenLabsProvider(override?: {
+  apiKey?: string;
+}): ElevenLabsAudioProvider {
   const env = getServerEnv();
-  if (!env.ELEVENLABS_API_KEY) {
+  const apiKey = override?.apiKey?.trim() || env.ELEVENLABS_API_KEY;
+  if (!apiKey) {
     throw new Error("ELEVENLABS_API_KEY is not configured.");
   }
-  return new ElevenLabsAudioProvider({ apiKey: env.ELEVENLABS_API_KEY });
+  return new ElevenLabsAudioProvider({ apiKey });
 }

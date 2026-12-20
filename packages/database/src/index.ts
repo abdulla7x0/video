@@ -160,3 +160,5 @@ export interface ReferenceAssetRow {
 export function isAdminRole(role: UserRole | null | undefined): boolean {
   return role === "admin" || role === "super_admin";
 }
+
+export * from "./platform-schema";

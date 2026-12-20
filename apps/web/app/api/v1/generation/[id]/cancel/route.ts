@@ -5,7 +5,8 @@ import {
 } from "@ai-video-studio/ai-orchestrator";
 import { DATABASE_TABLES, type GenerationJobRow } from "@ai-video-studio/database";
 import { uuidSchema } from "@ai-video-studio/validation";
-import { createFalVideoProvider, getProviderConfigurationStatus } from "@/lib/ai/providers";
+import { resolveProviderCredential } from "@/lib/ai/api-keys";
+import { createFalVideoProvider } from "@/lib/ai/providers";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
@@ -58,8 +59,9 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
     .select("id, provider, model_id, provider_request_id, status")
     .eq("generation_job_id", job.id);
 
-  if (getProviderConfigurationStatus().falVideo && tasks) {
-    const fal = createFalVideoProvider();
+  const falCred = await resolveProviderCredential("fal", auth.user.id);
+  if (falCred && tasks) {
+    const fal = createFalVideoProvider({ apiKey: falCred.apiKey });
     for (const task of tasks) {
       if (
         task.provider === "fal" &&
