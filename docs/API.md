@@ -30,6 +30,10 @@ Base path: `/api/v1`
 | `/api/inngest` | `GET`, `POST`, `PUT` | Live | Durable Inngest workflow serve endpoint. |
 | `/api/v1/exports` | `GET` | Live (requires Supabase) | Lists completed user exports with short-lived signed R2 download URLs. |
 | `/api/v1/exports/:id` | `GET` | Live (requires Supabase) | Returns single export metadata and signed download URL (owner only). |
+| `/api/v1/billing` | `GET` | Live (requires Supabase) | Returns user wallet balance, subscription, ledger, active plans, and credit packs. |
+| `/api/v1/billing/checkout` | `POST` | Live (requires Supabase + Stripe) | Creates Checkout session using server-authoritative prices/credits only. |
+| `/api/v1/billing/portal` | `POST` | Live (requires Supabase + Stripe) | Opens Stripe Billing Portal session. |
+| `/api/v1/webhooks/payments` | `POST` | Live (requires Supabase + Stripe) | Signature-verified, idempotent payment webhook allocating credits via atomic RPC. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |
