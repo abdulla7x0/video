@@ -1,0 +1,14 @@
+# Local container configuration for the dedicated FFmpeg rendering worker.
+# Populate `.env.local` (never commit secrets) before starting.
+
+services:
+  worker:
+    build:
+      context: .
+      dockerfile: apps/worker/Dockerfile
+    env_file:
+      - path: .env.local
+        required: false
+    environment:
+      NODE_ENV: production
+    restart: unless-stopped

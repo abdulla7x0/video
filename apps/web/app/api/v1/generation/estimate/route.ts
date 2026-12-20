@@ -8,6 +8,7 @@ import {
   validateSettingsAgainstModelCapabilities,
 } from "@ai-video-studio/validation";
 import { getModelRegistry } from "@/lib/ai/providers";
+import { checkRateLimit, getClientIp } from "@/lib/security/rate-limit";
 
 const estimateRequestSchema = z.object({
   preferredModelId: z.string().min(1).optional(),
@@ -25,6 +26,15 @@ const estimateRequestSchema = z.object({
  * Rates are illustrative defaults until calibrated against live provider contracts.
  */
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request.headers);
+  const limit = checkRateLimit(`est:${ip}`, { limit: 60, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: { code: "RATE_LIMITED", message: "Rate limit exceeded." } },
+      { status: 429 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

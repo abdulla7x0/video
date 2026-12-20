@@ -6,11 +6,20 @@ import {
   referenceUploadRequestSchema,
 } from "@ai-video-studio/validation";
 import { createPresignedUploadUrl, isR2Configured } from "@/lib/storage/r2";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
 export async function POST(request: NextRequest) {
   const auth = await requireApiUser();
   if (isAuthFailure(auth)) return auth.errorResponse;
+
+  const limit = checkRateLimit(`ref-upload:${auth.user.id}`, { limit: 20, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: { code: "RATE_LIMITED", message: "Upload rate limit exceeded." } },
+      { status: 429 },
+    );
+  }
 
   if (!isR2Configured()) {
     return NextResponse.json(

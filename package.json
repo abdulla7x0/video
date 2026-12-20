@@ -21,7 +21,7 @@
     "lint": "npm run lint --workspace=@ai-video-studio/web",
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,mjs,json,md,css,yml,yaml}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,mjs,json,md,css,yml,yaml}\"",
-    "test": "node --test tests/unit/*.test.mjs",
+    "test": "node --test tests/unit/*.test.mjs tests/integration/*.test.mjs",
     "clean": "npm run clean --workspaces --if-present"
   },
   "devDependencies": {

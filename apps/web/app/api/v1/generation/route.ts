@@ -6,6 +6,7 @@ import { DATABASE_TABLES, type GenerationJobRow } from "@ai-video-studio/databas
 import { generationRequestSchema } from "@ai-video-studio/validation";
 import { getModelRegistry } from "@/lib/ai/providers";
 import { inngest } from "@/lib/inngest/client";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { createServiceRoleSupabaseClient } from "@/lib/supabase/admin";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
@@ -17,6 +18,14 @@ import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 export async function POST(request: NextRequest) {
   const auth = await requireApiUser();
   if (isAuthFailure(auth)) return auth.errorResponse;
+
+  const limit = checkRateLimit(`gen:${auth.user.id}`, { limit: 10, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: { code: "RATE_LIMITED", message: "Too many generation requests. Please wait." } },
+      { status: 429 },
+    );
+  }
 
   let body: unknown;
   try {

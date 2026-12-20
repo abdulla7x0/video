@@ -1,11 +1,20 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { DATABASE_TABLES, type ReferenceAssetRow } from "@ai-video-studio/database";
 import { referenceUrlRequestSchema, validateReferenceUrl } from "@ai-video-studio/validation";
+import { checkRateLimit } from "@/lib/security/rate-limit";
 import { isAuthFailure, requireApiUser } from "@/lib/supabase/auth-guards";
 
 export async function POST(request: NextRequest) {
   const auth = await requireApiUser();
   if (isAuthFailure(auth)) return auth.errorResponse;
+
+  const limit = checkRateLimit(`ref-url:${auth.user.id}`, { limit: 30, windowMs: 60_000 });
+  if (!limit.allowed) {
+    return NextResponse.json(
+      { error: { code: "RATE_LIMITED", message: "URL validation rate limit exceeded." } },
+      { status: 429 },
+    );
+  }
 
   let body: unknown;
   try {
