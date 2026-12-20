@@ -22,13 +22,33 @@ export interface VideoGenerationSubmission {
   status: "queued" | "in_progress";
 }
 
+export interface VideoJobStatusResult {
+  provider: string;
+  modelId: string;
+  providerRequestId: string;
+  status: "queued" | "in_progress" | "completed" | "failed";
+  errorMessage?: string;
+}
+
+export interface VideoJobOutput {
+  provider: string;
+  modelId: string;
+  providerRequestId: string;
+  videoUrl: string;
+  contentType?: string;
+  fileSizeBytes?: number;
+}
+
 /**
  * Provider-agnostic video generation interface.
- * Concrete fal.ai implementation and live capability registry are scheduled for Phase 6.
  */
 export interface VideoGenerationProvider {
   readonly providerId: string;
   listCapabilities(): Promise<VideoModelCapabilities[]>;
   submitVideoJob(request: VideoGenerationRequest): Promise<VideoGenerationSubmission>;
-  cancelVideoJob(providerRequestId: string): Promise<void>;
+  getVideoJobStatus(modelId: string, providerRequestId: string): Promise<VideoJobStatusResult>;
+  getVideoJobResult(modelId: string, providerRequestId: string): Promise<VideoJobOutput>;
+  cancelVideoJob(providerRequestId: string, modelId?: string): Promise<void>;
 }
+
+export * from "./adapter";

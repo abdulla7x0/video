@@ -2,8 +2,8 @@
 
 Multi-stage AI video production SaaS platform built as a TypeScript monorepo.
 
-## Current Status: Phase 5 — Gemini Intelligence
-Phases 1–5 are implemented: monorepo foundation, dark SaaS UI & 7 studios, Supabase SSR auth + 20-table RLS schema + atomic credit RPCs, private R2 uploads with magic-byte verification & SSRF guards, and real Google Gemini REST adapter powering Reference Analysis, Creative Director, Scriptwriter, and Storyboard agents with strict Zod validation.
+## Current Status: Phase 6 — AI Provider Integrations
+Phases 1–6 are implemented: monorepo foundation, dark SaaS UI & 7 studios, Supabase SSR auth + 20-table RLS schema + atomic credit RPCs, private R2 uploads with magic-byte verification & SSRF guards, Gemini REST intelligence agents, configurable `ModelCapabilityRegistry`, real fal.ai video/image queue adapters, real ElevenLabs TTS adapter, and `/api/v1/generation/estimate`.
 
 Live two-account Supabase testing requires provisioning a Supabase project, filling `.env.local`, and applying `supabase/migrations/202612200001_initial_schema.sql` + `supabase/seed.sql`.
 

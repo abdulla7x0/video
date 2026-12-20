@@ -11,11 +11,20 @@ export interface SpeechSynthesisResult {
   durationSeconds?: number;
 }
 
+export interface VoiceOption {
+  voiceId: string;
+  name: string;
+  category?: string;
+  previewUrl?: string;
+}
+
 /**
  * Provider-agnostic audio/TTS interface.
- * Concrete ElevenLabs / Google TTS adapters are scheduled for Phase 6.
  */
 export interface AudioGenerationProvider {
   readonly providerId: string;
   synthesizeSpeech(request: SpeechSynthesisRequest): Promise<SpeechSynthesisResult>;
+  listVoices(): Promise<VoiceOption[]>;
 }
+
+export * from "./adapter";

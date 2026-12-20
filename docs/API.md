@@ -19,6 +19,9 @@ Base path: `/api/v1`
 | `/api/v1/references/:id/analyze` | `POST` | Live (requires Supabase + R2 + Gemini) | Runs Reference Analyzer Agent on image or worker-sampled video frames and saves `style_profiles`. |
 | `/api/v1/projects/:id/plan` | `POST` | Live (requires Supabase + Gemini) | Runs Creative Director → Scriptwriter → Storyboard and persists versioned scripts, storyboards, and scenes. |
 | `/api/v1/projects/:id/intelligence` | `GET` | Live (requires Supabase) | Reads saved style profiles, versioned scripts, storyboards, and scenes for a project. |
+| `/api/v1/providers/models` | `GET` | Live | Returns configured provider flags (no secrets) and `ModelCapabilityRegistry` catalog. |
+| `/api/v1/providers/voices` | `GET` | Live (requires ElevenLabs) | Lists real TTS voices from ElevenLabs API. |
+| `/api/v1/generation/estimate` | `POST` | Live | Validates settings against model capabilities and estimates cost + required credits. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |

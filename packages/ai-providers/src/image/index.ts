@@ -16,9 +16,10 @@ export interface ImageGenerationResult {
 
 /**
  * Provider-agnostic image generation interface.
- * Concrete provider adapter is scheduled for Phase 6.
  */
 export interface ImageGenerationProvider {
   readonly providerId: string;
   generateImage(request: ImageGenerationRequest): Promise<ImageGenerationResult>;
 }
+
+export * from "./adapter";
