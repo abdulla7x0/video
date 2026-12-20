@@ -28,6 +28,8 @@ Base path: `/api/v1`
 | `/api/v1/scenes/:id/regenerate` | `POST` | Live (requires Supabase + Inngest) | Retries a single scene without restarting the project. |
 | `/api/v1/webhooks/fal` | `POST` | Live (requires Supabase + `WEBHOOK_SECRET`) | HMAC-verified, idempotent fal.ai callback copying finished clips into private R2. |
 | `/api/inngest` | `GET`, `POST`, `PUT` | Live | Durable Inngest workflow serve endpoint. |
+| `/api/v1/exports` | `GET` | Live (requires Supabase) | Lists completed user exports with short-lived signed R2 download URLs. |
+| `/api/v1/exports/:id` | `GET` | Live (requires Supabase) | Returns single export metadata and signed download URL (owner only). |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |
