@@ -34,6 +34,12 @@ Base path: `/api/v1`
 | `/api/v1/billing/checkout` | `POST` | Live (requires Supabase + Stripe) | Creates Checkout session using server-authoritative prices/credits only. |
 | `/api/v1/billing/portal` | `POST` | Live (requires Supabase + Stripe) | Opens Stripe Billing Portal session. |
 | `/api/v1/webhooks/payments` | `POST` | Live (requires Supabase + Stripe) | Signature-verified, idempotent payment webhook allocating credits via atomic RPC. |
+| `/api/v1/admin/overview` | `GET` | Admin RBAC (`requireApiAdmin`) | Aggregated user/project/job counts and provider boolean flags (no secrets). |
+| `/api/v1/admin/users` | `GET` | Admin RBAC (`requireApiAdmin`) | Lists registered accounts. |
+| `/api/v1/admin/users/:id` | `PATCH` | Admin RBAC (`requireApiAdmin`) | Suspends or restores a user (blocks self-suspension) and writes audit log. |
+| `/api/v1/admin/credits/adjust` | `POST` | Admin RBAC (`requireApiAdmin`) | Audited credit adjustment via atomic `grant_credits` RPC. |
+| `/api/v1/admin/jobs` | `GET` | Admin RBAC (`requireApiAdmin`) | Lists recent generation jobs across users. |
+| `/api/v1/admin/audit-logs` | `GET` | Admin RBAC (`requireApiAdmin`) | Lists immutable administrative audit logs. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |

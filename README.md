@@ -2,8 +2,8 @@
 
 Multi-stage AI video production SaaS platform built as a TypeScript monorepo.
 
-## Current Status: Phase 9 — Credits & Payments
-Phases 1–9 are implemented: monorepo foundation, dark SaaS UI & 7 studios, Supabase SSR auth + 20-table RLS schema + atomic credit RPCs, private R2 uploads with magic-byte verification & SSRF guards, Gemini intelligence agents, fal.ai & ElevenLabs adapters, Inngest durable orchestrator, FFmpeg container renderer + exports APIs, and replaceable `PaymentProvider` adapter with Stripe checkout, portal, and verified idempotent webhooks.
+## Current Status: Phase 10 — Admin Dashboard
+Phases 1–10 are implemented: monorepo foundation, dark SaaS UI & 7 studios, Supabase SSR auth + 20-table RLS schema + atomic credit RPCs, private R2 uploads with magic-byte verification & SSRF guards, Gemini intelligence agents, fal.ai & ElevenLabs adapters, Inngest durable orchestrator, FFmpeg container renderer + exports APIs, Stripe payment adapter + webhooks, and server-side RBAC-protected Admin Dashboard APIs & UI with immutable audit logging.
 
 Live two-account Supabase testing requires provisioning a Supabase project, filling `.env.local`, and applying `supabase/migrations/202612200001_initial_schema.sql` + `supabase/seed.sql`.
 
