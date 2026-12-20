@@ -1,6 +1,13 @@
+import type {
+  AccountStatus,
+  JobStatus,
+  OutputSettings,
+  StudioSlug,
+  UserRole,
+} from "@ai-video-studio/shared-types";
+
 /**
- * Canonical table names matching the production PostgreSQL schema.
- * Actual Supabase client wiring, migrations, and RLS policies are implemented in Phase 3.
+ * Canonical table names matching supabase/migrations/202612200001_initial_schema.sql.
  */
 export const DATABASE_TABLES = {
   profiles: "profiles",
@@ -26,3 +33,110 @@ export const DATABASE_TABLES = {
 } as const;
 
 export type DatabaseTableName = (typeof DATABASE_TABLES)[keyof typeof DATABASE_TABLES];
+
+export type ProjectStatus =
+  | "draft"
+  | "queued"
+  | "processing"
+  | "completed"
+  | "failed"
+  | "cancelled";
+
+export interface ProfileRow {
+  id: string;
+  username: string | null;
+  full_name: string | null;
+  avatar_url: string | null;
+  role: UserRole;
+  status: AccountStatus;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PlanRow {
+  id: string;
+  name: string;
+  monthly_price_cents: number;
+  monthly_credits: number;
+  is_active: boolean;
+  features: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface CreditWalletRow {
+  user_id: string;
+  balance: number;
+  updated_at: string;
+}
+
+export interface CreditTransactionRow {
+  id: string;
+  user_id: string;
+  amount: number;
+  type:
+    | "subscription_grant"
+    | "credit_purchase"
+    | "generation_reservation"
+    | "generation_refund"
+    | "admin_adjustment";
+  description: string | null;
+  reference_id: string | null;
+  idempotency_key: string | null;
+  created_at: string;
+}
+
+export interface StudioRow {
+  id: string;
+  slug: StudioSlug;
+  name: string;
+  description: string | null;
+  config: Record<string, unknown>;
+  is_active: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ProjectRow {
+  id: string;
+  user_id: string;
+  studio_id: string | null;
+  studio_slug: StudioSlug | null;
+  title: string;
+  prompt: string;
+  status: ProjectStatus;
+  settings: Partial<OutputSettings>;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface GenerationJobRow {
+  id: string;
+  user_id: string;
+  project_id: string;
+  status: JobStatus;
+  stage: string | null;
+  progress: number;
+  estimated_credits: number | null;
+  actual_credits: number | null;
+  error_message: string | null;
+  idempotency_key: string | null;
+  created_at: string;
+  updated_at: string;
+  completed_at: string | null;
+}
+
+export interface SupportTicketRow {
+  id: string;
+  user_id: string;
+  project_id: string | null;
+  subject: string;
+  body: string;
+  priority: "low" | "normal" | "high" | "urgent";
+  status: "open" | "in_progress" | "resolved" | "closed";
+  created_at: string;
+  updated_at: string;
+}
+
+export function isAdminRole(role: UserRole | null | undefined): boolean {
+  return role === "admin" || role === "super_admin";
+}

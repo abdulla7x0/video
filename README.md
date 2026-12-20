@@ -2,10 +2,10 @@
 
 Multi-stage AI video production SaaS platform built as a TypeScript monorepo.
 
-## Current Status: Phase 2 — Website UI & Design System
-Phase 1 (foundation, monorepo packages, env validation, worker scaffold) and Phase 2 (responsive dark design system, public marketing pages, auth pages, creator dashboard, 6-stage interactive creation workspace, and full admin layout) are complete and verified.
+## Current Status: Phase 3 — Authentication & Database
+Phases 1–3 are implemented: monorepo foundation, dark SaaS UI & 7 studio definitions, Supabase SSR authentication (email/password, Google OAuth, password reset, PKCE callback, middleware route protection), full 20-table PostgreSQL migration with RLS on every table, atomic credit ledger RPCs, and versioned `/api/v1/profile` + `/api/v1/projects` endpoints.
 
-No fake AI integrations, testimonials, or simulated generation progress are included; real backend integrations begin in Phases 3–10.
+Live two-account Supabase testing requires provisioning a Supabase project, filling `.env.local`, and applying `supabase/migrations/202612200001_initial_schema.sql` + `supabase/seed.sql`.
 
 ## Workspace Structure
 - `apps/web` — Next.js App Router application + Tailwind CSS + shadcn/ui config + `/api/v1/health`

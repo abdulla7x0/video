@@ -1,6 +1,6 @@
 # AI Video Studio — Database Design
 
-Database implementation (migrations, RLS policies, indexes, and atomic credit RPCs) begins in **Phase 3**.
+Initial production schema migration is implemented in [`supabase/migrations/202612200001_initial_schema.sql`](../supabase/migrations/202612200001_initial_schema.sql) with seed data in [`supabase/seed.sql`](../supabase/seed.sql).
 
 ## Planned Core Tables
 | Table | Purpose |

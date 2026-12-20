@@ -1,43 +1,135 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import type { ProfileRow } from "@ai-video-studio/database";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Label } from "@/components/ui/input";
 import { IntegrationNotice } from "@/components/ui/integration-notice";
 
 export default function SettingsPage() {
+  const [fullName, setFullName] = useState("");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState<string | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [apiNotice, setApiNotice] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    async function load() {
+      try {
+        const res = await fetch("/api/v1/profile");
+        const data = (await res.json()) as {
+          profile?: ProfileRow | null;
+          email?: string;
+          error?: { message?: string };
+        };
+        if (!active) return;
+        if (!res.ok) {
+          setApiNotice(data.error?.message ?? "Profile API unavailable.");
+          return;
+        }
+        setFullName(data.profile?.full_name ?? "");
+        setUsername(data.profile?.username ?? "");
+        setEmail(data.email ?? null);
+      } catch {
+        if (active) setApiNotice("Could not reach /api/v1/profile.");
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const payload: { full_name?: string; username?: string } = {};
+      if (fullName.trim()) payload.full_name = fullName.trim();
+      if (username.trim()) payload.username = username.trim();
+
+      const res = await fetch("/api/v1/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await res.json()) as { error?: { message?: string } };
+      if (!res.ok) {
+        setStatusMessage(data.error?.message ?? "Failed to update profile.");
+        return;
+      }
+      setStatusMessage("Profile updated.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-2xl font-semibold tracking-tight text-foreground">Settings</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Account profile, default output preferences, privacy controls, and deletion options.
+          Manage your profile details, security preferences, and account deletion.
         </p>
       </div>
 
-      <IntegrationNotice
-        title="Profile persistence pending"
-        description="Account updates and data deletion actions connect to Supabase Auth and PostgreSQL in Phase 3."
-        phase="Phase 3"
-      />
+      {apiNotice ? (
+        <IntegrationNotice
+          title="Profile API notice"
+          description={apiNotice}
+          phase="Phase 3"
+        />
+      ) : null}
 
       <Card>
         <CardHeader>
           <CardTitle className="text-base">Profile details</CardTitle>
-          <CardDescription>Stored in the `profiles` table linked to your account.</CardDescription>
+          <CardDescription>
+            {email ? `Signed in as ${email}` : "Stored in the `profiles` table linked to your account."}
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-name">Full name</Label>
-              <Input id="settings-name" placeholder="Your name" disabled />
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="settings-name">Full name</Label>
+                <Input
+                  id="settings-name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Your name"
+                  disabled={loading || Boolean(apiNotice) || saving}
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="settings-username">Username</Label>
+                <Input
+                  id="settings-username"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  placeholder="handle_name"
+                  disabled={loading || Boolean(apiNotice) || saving}
+                />
+              </div>
             </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="settings-username">Username</Label>
-              <Input id="settings-username" placeholder="@handle" disabled />
-            </div>
-          </div>
-          <Button variant="secondary" disabled>
-            Save changes (Phase 3)
-          </Button>
+            {statusMessage ? (
+              <p className="text-xs text-secondary">{statusMessage}</p>
+            ) : null}
+            <Button
+              type="submit"
+              variant="secondary"
+              disabled={loading || Boolean(apiNotice) || saving}
+            >
+              {saving ? "Saving..." : "Save changes"}
+            </Button>
+          </form>
         </CardContent>
       </Card>
 
@@ -50,7 +142,7 @@ export default function SettingsPage() {
         </CardHeader>
         <CardContent>
           <Button variant="destructive" disabled>
-            Request account deletion (Phase 3+)
+            Request account deletion (Phase 4+)
           </Button>
         </CardContent>
       </Card>

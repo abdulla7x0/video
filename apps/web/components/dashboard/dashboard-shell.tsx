@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   CreditCard,
   Film,
@@ -11,6 +11,7 @@ import {
   LayoutDashboard,
   LayoutTemplate,
   Library,
+  LogOut,
   Menu,
   Settings,
   Shield,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { Badge } from "@/components/ui/badge";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const DASHBOARD_NAV = [
@@ -89,8 +90,29 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   );
 }
 
-export function DashboardShell({ children }: { children: ReactNode }) {
+export function DashboardShell({
+  children,
+  userEmail,
+  supabaseConfigured = false,
+}: {
+  children: ReactNode;
+  userEmail?: string | null;
+  supabaseConfigured?: boolean;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [signingOut, setSigningOut] = useState(false);
+  const router = useRouter();
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await fetch("/api/v1/auth/signout", { method: "POST" });
+      router.push("/login");
+      router.refresh();
+    } finally {
+      setSigningOut(false);
+    }
+  }
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
@@ -131,9 +153,26 @@ export function DashboardShell({ children }: { children: ReactNode }) {
             >
               <Menu className="h-4 w-4" />
             </button>
-            <Badge variant="warning">UI Shell · Phase 2</Badge>
+            <Badge variant={supabaseConfigured ? "success" : "warning"}>
+              {userEmail ? userEmail : supabaseConfigured ? "Supabase Ready" : "Supabase Unconfigured"}
+            </Badge>
           </div>
           <div className="flex items-center gap-2.5">
+            {userEmail ? (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleSignOut}
+                disabled={signingOut}
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                {signingOut ? "Signing out..." : "Sign out"}
+              </Button>
+            ) : (
+              <Link href="/login" className={buttonVariants({ variant: "ghost", size: "sm" })}>
+                Log in
+              </Link>
+            )}
             <Link
               href="/dashboard/create"
               className={buttonVariants({ variant: "accent", size: "sm" })}

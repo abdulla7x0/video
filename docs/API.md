@@ -2,10 +2,15 @@
 
 Base path: `/api/v1`
 
-## Implemented in Phase 1
+## Implemented (Phases 1–3)
 | Endpoint | Method | Status | Purpose |
 | --- | --- | --- | --- |
 | `/api/v1/health` | `GET` | Live | Returns service status and environment integration readiness flags (no secret values exposed). |
+| `/api/v1/auth/signout` | `POST` | Live (requires Supabase) | Signs out current Supabase session. |
+| `/api/v1/profile` | `GET`, `PATCH` | Live (requires Supabase) | Read/update authenticated user's safe profile fields (`full_name`, `username`). |
+| `/api/v1/projects` | `GET`, `POST` | Live (requires Supabase) | List and create user-owned projects with Zod validation + RLS. |
+| `/api/v1/projects/:id` | `GET`, `PATCH`, `DELETE` | Live (requires Supabase) | Read, update, delete a single user-owned project (UUID validated + ownership check). |
+| `/auth/callback` | `GET` | Live (requires Supabase) | Exchanges PKCE auth code for session with open-redirect protection. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |

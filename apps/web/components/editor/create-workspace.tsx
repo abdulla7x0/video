@@ -69,6 +69,8 @@ export function CreateWorkspace() {
   const [fileCount, setFileCount] = useState(0);
   const [rightsConfirmed, setRightsConfirmed] = useState(false);
   const [previewPayload, setPreviewPayload] = useState<string | null>(null);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftMessage, setDraftMessage] = useState<string | null>(null);
 
   useEffect(() => {
     setSelectedStudio(initialStudio);
@@ -79,6 +81,44 @@ export function CreateWorkspace() {
   }, [initialStudio, searchParams]);
 
   const studioObj = studios.find((s) => s.slug === selectedStudio) ?? studios[0];
+
+  async function handleSaveDraft() {
+    setSavingDraft(true);
+    setDraftMessage(null);
+    try {
+      const res = await fetch("/api/v1/projects", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          studio_slug: selectedStudio,
+          title: title.trim() || "Untitled video project",
+          prompt: prompt.trim() || "Draft idea",
+          settings: {
+            durationSeconds,
+            aspectRatio,
+            resolution,
+            language,
+            music,
+            subtitles,
+            quality,
+          },
+        }),
+      });
+      const data = (await res.json()) as {
+        project?: { id: string };
+        error?: { message?: string };
+      };
+      if (!res.ok) {
+        setDraftMessage(data.error?.message ?? "Could not save draft project.");
+        return;
+      }
+      setDraftMessage(`Draft saved to database (ID: ${data.project?.id}).`);
+    } catch {
+      setDraftMessage("Network error while saving draft project.");
+    } finally {
+      setSavingDraft(false);
+    }
+  }
 
   function handleBuildPreview() {
     const payload = {
@@ -433,10 +473,24 @@ export function CreateWorkspace() {
                     <Sparkles className="h-4 w-4" />
                     Preview generation request
                   </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={handleSaveDraft}
+                    disabled={savingDraft}
+                    className="w-full"
+                  >
+                    {savingDraft ? "Saving draft..." : "Save draft project"}
+                  </Button>
                   <Button variant="outline" disabled className="w-full">
                     Start real generation (Phase 7)
                   </Button>
                 </div>
+
+                {draftMessage ? (
+                  <p className="rounded-lg border border-border bg-background/70 px-3 py-2 text-xs text-secondary">
+                    {draftMessage}
+                  </p>
+                ) : null}
 
                 {previewPayload ? (
                   <pre className="max-h-60 overflow-auto rounded-xl border border-border bg-background/90 p-3 text-[11px] leading-relaxed text-sky-200/90">
