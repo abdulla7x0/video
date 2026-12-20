@@ -2,8 +2,8 @@
 
 Multi-stage AI video production SaaS platform built as a TypeScript monorepo.
 
-## Current Status: Phase 3 — Authentication & Database
-Phases 1–3 are implemented: monorepo foundation, dark SaaS UI & 7 studio definitions, Supabase SSR authentication (email/password, Google OAuth, password reset, PKCE callback, middleware route protection), full 20-table PostgreSQL migration with RLS on every table, atomic credit ledger RPCs, and versioned `/api/v1/profile` + `/api/v1/projects` endpoints.
+## Current Status: Phase 4 — Reference Management
+Phases 1–4 are implemented: monorepo foundation, dark SaaS UI & 7 studio definitions, Supabase SSR auth + 20-table RLS PostgreSQL schema + atomic credit RPCs, private Cloudflare R2 presigned uploads with magic-byte verification, SSRF-safe URL policy validation, worker `ffprobe`/`ffmpeg` frame-extraction processor, and wired Reference Library UI.
 
 Live two-account Supabase testing requires provisioning a Supabase project, filling `.env.local`, and applying `supabase/migrations/202612200001_initial_schema.sql` + `supabase/seed.sql`.
 

@@ -14,7 +14,8 @@
     "@ai-video-studio/ai-providers": "*",
     "@ai-video-studio/shared-types": "*",
     "@ai-video-studio/validation": "*",
-    "@ai-video-studio/video-engine": "*"
+    "@ai-video-studio/video-engine": "*",
+    "@aws-sdk/client-s3": "^3.726.1"
   },
   "devDependencies": {
     "@types/node": "^20.17.10",

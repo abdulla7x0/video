@@ -137,6 +137,26 @@ export interface SupportTicketRow {
   updated_at: string;
 }
 
+export interface ReferenceAssetRow {
+  id: string;
+  project_id: string;
+  user_id: string;
+  source_type: "upload" | "url";
+  original_url: string | null;
+  storage_key: string | null;
+  mime_type: string | null;
+  file_size: number | null;
+  metadata: Record<string, unknown>;
+  processing_status: "pending" | "processing" | "ready" | "failed" | "rejected";
+  rights_confirmed: boolean;
+  rights_confirmed_at: string | null;
+  url_policy_status: "rejected_unsafe" | "requires_upload" | "permitted_direct" | null;
+  thumbnail_storage_key: string | null;
+  duration_seconds: number | null;
+  frame_storage_keys: string[];
+  created_at: string;
+}
+
 export function isAdminRole(role: UserRole | null | undefined): boolean {
   return role === "admin" || role === "super_admin";
 }

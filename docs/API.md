@@ -11,6 +11,11 @@ Base path: `/api/v1`
 | `/api/v1/projects` | `GET`, `POST` | Live (requires Supabase) | List and create user-owned projects with Zod validation + RLS. |
 | `/api/v1/projects/:id` | `GET`, `PATCH`, `DELETE` | Live (requires Supabase) | Read, update, delete a single user-owned project (UUID validated + ownership check). |
 | `/auth/callback` | `GET` | Live (requires Supabase) | Exchanges PKCE auth code for session with open-redirect protection. |
+| `/api/v1/references` | `GET` | Live (requires Supabase) | Lists user-owned reference assets with short-lived signed URLs when R2 is configured. |
+| `/api/v1/references/upload` | `POST` | Live (requires Supabase + R2) | Validates rights, MIME, size, and issues private presigned R2 `PUT` URL. |
+| `/api/v1/references/:id/complete` | `POST` | Live (requires Supabase + R2) | Verifies uploaded object size and magic-byte header signature before marking `ready`. |
+| `/api/v1/references/url` | `POST` | Live (requires Supabase) | SSRF-safe & platform-policy URL validation (never scrapes YouTube/TikTok). |
+| `/api/v1/references/:id` | `DELETE` | Live (requires Supabase) | Deletes reference asset from R2 (if configured) and database. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |
