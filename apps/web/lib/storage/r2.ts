@@ -103,6 +103,15 @@ export async function readStoredObjectPrefix(
   return result.Body.transformToByteArray();
 }
 
+export async function readStoredObjectBytes(storageKey: string): Promise<Uint8Array> {
+  const { client, bucket } = getR2Client();
+  const result = await client.send(new GetObjectCommand({ Bucket: bucket, Key: storageKey }));
+  if (!result.Body) {
+    return new Uint8Array();
+  }
+  return result.Body.transformToByteArray();
+}
+
 export async function deleteStoredObject(storageKey: string): Promise<void> {
   const { client, bucket } = getR2Client();
   await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: storageKey }));

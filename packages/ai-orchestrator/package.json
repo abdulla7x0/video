@@ -11,7 +11,10 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@ai-video-studio/shared-types": "*"
+    "@ai-video-studio/ai-providers": "*",
+    "@ai-video-studio/shared-types": "*",
+    "@ai-video-studio/studio-config": "*",
+    "@ai-video-studio/validation": "*"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

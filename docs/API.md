@@ -16,6 +16,9 @@ Base path: `/api/v1`
 | `/api/v1/references/:id/complete` | `POST` | Live (requires Supabase + R2) | Verifies uploaded object size and magic-byte header signature before marking `ready`. |
 | `/api/v1/references/url` | `POST` | Live (requires Supabase) | SSRF-safe & platform-policy URL validation (never scrapes YouTube/TikTok). |
 | `/api/v1/references/:id` | `DELETE` | Live (requires Supabase) | Deletes reference asset from R2 (if configured) and database. |
+| `/api/v1/references/:id/analyze` | `POST` | Live (requires Supabase + R2 + Gemini) | Runs Reference Analyzer Agent on image or worker-sampled video frames and saves `style_profiles`. |
+| `/api/v1/projects/:id/plan` | `POST` | Live (requires Supabase + Gemini) | Runs Creative Director → Scriptwriter → Storyboard and persists versioned scripts, storyboards, and scenes. |
+| `/api/v1/projects/:id/intelligence` | `GET` | Live (requires Supabase) | Reads saved style profiles, versioned scripts, storyboards, and scenes for a project. |
 
 ## Planned Endpoints (Phases 3–9)
 | Endpoint | Method | Purpose |

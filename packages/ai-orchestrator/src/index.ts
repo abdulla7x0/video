@@ -58,3 +58,5 @@ export interface StageResult<TOutput> {
   output?: TOutput;
   errorMessage?: string;
 }
+
+export * from "./intelligence";
